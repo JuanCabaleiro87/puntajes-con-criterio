@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+node_modules/
+dist/
+.next/
+coverage/
+backend/src/generated/
+# Generados por OpenSpec: se actualizan con `openspec update`.
+.agents/
+.claude/
