@@ -2,7 +2,7 @@
 
 ## 1. Raíz del monorepo
 
-- [ ] 1.1 Crear `package.json` de la raíz (privado, `packageManager` con pnpm, `engines` con Node 26), `pnpm-workspace.yaml` con `backend` y `frontend`, `.nvmrc`, `.gitignore` y `.gitattributes` con `eol=lf`. Verificar con `pnpm install` sin errores y `git ls-files --eol` mostrando LF.
+- [x] 1.1 Crear `package.json` de la raíz (privado, `packageManager` con pnpm, `engines` con Node 26), `pnpm-workspace.yaml` con `backend` y `frontend`, `.nvmrc`, `.gitignore` y `.gitattributes` con `eol=lf`. Verificar con `pnpm install` sin errores y `git ls-files --eol` mostrando LF.
 
 ## 2. Backend
 

@@ -1,0 +1,10 @@
+{
+  "name": "puntajes-con-criterio",
+  "private": true,
+  "description": "Calificá videojuegos de 1 a 100, pero primero demostrá que los jugaste.",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {}
+}
