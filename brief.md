@@ -1,0 +1,137 @@
+# Brief del proyecto: Puntajes con criterio
+
+> Documento base para arrancar el proyecto con Claude Code. Resume lo decidido hasta ahora.
+> Cualquier cosa marcada como **Supuesto** o listada en "Pendientes" hay que confirmarla antes de implementarla.
+
+## 1. Resumen
+
+Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder calificar un juego, el usuario primero tiene que demostrar que lo jugó, respondiendo correctamente 3 preguntas sorteadas sobre ese juego. Un mecanismo contra el *review bombing* (positivo o negativo) manda a revisión de un administrador las calificaciones que se alejan demasiado del promedio.
+
+**Objetivo del repo:** proyecto de portfolio que muestre un flujo de trabajo con Claude Code: especificaciones con OpenSpec, TDD y revisión con GGA (Gentleman Guardian Angel). El proceso tiene que quedar visible en el historial del repo.
+
+**Tono:** la interfaz puede tener humor en los mensajes (ejemplo: *"Andá a terminar el juego y volvé en una semana"*).
+
+## 2. Roles
+
+| Rol | Permisos |
+|---|---|
+| Usuario | Ver juegos, responder el quiz, calificar, escribir reseña opcional. |
+| Administrador | Todo lo del usuario, más: gestionar juegos y preguntas, moderar reseñas, resolver calificaciones atípicas. |
+
+- El primer administrador se crea con el **seed**. No hay pantalla para crear admins.
+- Los usuarios se registran solo con **usuario y contraseña**, sin validación de mail (MVP).
+
+## 3. Reglas de negocio
+
+**Juegos**
+- RN-01: Solo los administradores crean y editan juegos.
+- RN-02: Un juego tiene los siguientes campos:
+  - **Nombre** (string).
+  - **Año** de lanzamiento: **número entero**, validado dentro de un rango razonable (por ejemplo, entre 1970 y el año actual).
+  - **Descripción** breve, de máximo 300 caracteres (string).
+  - **Géneros**: uno o más, elegidos con un select a partir de un listado fijo guardado en una **tabla cargada por el seed** (RPG, Acción, Aventura, Deportes, etc.), que incluye la opción **Otro** por si falta el género. El listado concreto se define al implementar esa tarea.
+  - **Imagen**: URL de la imagen representativa del juego.
+  - **Plataformas**: una o más, elegidas con un select a partir de un listado fijo guardado en una **tabla cargada por el seed** (PC, PlayStation 4, Nintendo Switch 2, etc.), donde el juego está o estuvo disponible. Incluye la opción **Otra** por si falta la plataforma. El listado concreto se define al implementar esa tarea.
+  - Cada juego necesita **al menos un género y una plataforma**.
+- RN-03: Al crear un juego se cargan **al menos 3 preguntas**, cada una con 4 opciones y exactamente 1 correcta.
+
+**Quiz previo a calificar**
+- RN-04: Para calificar, el usuario responde **3 preguntas sorteadas** entre las del juego. Si el juego tiene más de 3, el sorteo elige entre todas.
+- RN-05: Las preguntas se muestran **de una en una**. No se revela la siguiente hasta responder la actual. El backend entrega una pregunta por vez y nunca envía al cliente las siguientes ni la respuesta correcta antes de validar. El progreso del quiz (las 3 preguntas sorteadas y la pregunta actual) se guarda en el backend: si el usuario recarga la pestaña o vuelve más tarde, **retoma en la misma pregunta**, sin un nuevo sorteo.
+- RN-06: Si el usuario acierta las 3, se habilita calificar y escribir una reseña.
+- RN-07: Fallar **una sola pregunta** da el quiz por fallado de inmediato. Las preguntas que faltaban no se muestran (así no se filtra el banco de preguntas).
+- RN-08: Tras un quiz fallado, el usuario no puede volver a intentar **ese juego** hasta que pase **una semana**. Se le muestra un mensaje de humor que lo manda a terminar el juego. El cooldown es por usuario y por juego: no le impide calificar otros juegos.
+
+**Calificación y reseñas**
+- RN-09: El puntaje es un entero de 1 a 100.
+- RN-10: Un usuario califica **una sola vez por juego**, y no puede editar la calificación en el MVP.
+- RN-11: La reseña es opcional y **queda pendiente de aprobación** de un administrador. El puntaje se publica igual, aunque la reseña esté pendiente.
+- RN-12: El administrador aprueba o rechaza reseñas desde un listado de pendientes.
+
+**Anti review bombing**
+- RN-13: La regla se activa solo si el juego tiene **al menos 5 calificaciones publicadas**.
+- RN-14: Se compara el puntaje nuevo contra el **promedio de las demás calificaciones publicadas** (sin contar la del propio usuario).
+- RN-15: Si la diferencia es **mayor a 20 puntos**, la calificación pasa a revisión: el usuario debe escribir una **justificación** y un administrador decide si la aprueba.
+- RN-16: Mientras está pendiente, la calificación **no entra al promedio público**. Si se aprueba, entra; si se rechaza, se descarta.
+
+## 4. Alcance
+
+**Dentro del MVP**
+1. Autenticación y roles (registro, login, rutas protegidas por rol).
+2. ABM de juegos con sus preguntas (admin).
+3. Listado y detalle de juegos con puntaje promedio.
+4. Quiz previo con cooldown de una semana.
+5. Calificación de 1 a 100 con reseña opcional.
+6. Moderación de reseñas (admin).
+7. Anti review bombing con justificación y revisión.
+
+**Fase 2 (fuera por ahora)**
+- Sugerencia de juegos por usuarios y su flujo de revisión por el admin (aceptar, editar o rechazar con comentario).
+- ABM de géneros y de plataformas (por ahora son listados fijos).
+- Subida real de imágenes.
+- Notificaciones por mail.
+- Edición de calificaciones ya publicadas.
+- Perfiles, filtros y búsqueda avanzada.
+
+## 5. Stack
+
+**Repositorio:** un solo repo con `backend/` y `frontend/`, gestionado con **pnpm** (workspaces).
+
+**Backend**
+- NestJS (Express) con TypeScript.
+- Prisma con PostgreSQL (adaptador `pg`).
+- Autenticación con JWT y Passport. Hash de contraseñas con argon2 o bcrypt (a elegir).
+- Validación con class-validator y class-transformer. Documentación de la API con Swagger.
+- `@nestjs/throttler` y helmet.
+- Tests: Jest, `@nestjs/testing`, supertest y faker.
+
+**Frontend**
+- Next.js (App Router) con TypeScript.
+- Tailwind CSS con shadcn/ui.
+- TanStack Query para el estado del servidor.
+- React Hook Form con zod para formularios.
+- Cliente de la API tipado y generado desde el Swagger del backend (`openapi-typescript` u `orval`).
+- JWT en **cookie httpOnly**, con middleware de Next para proteger rutas por rol.
+- Tests: Vitest, React Testing Library, MSW y Playwright (uno o dos flujos de punta a punta).
+
+**Calidad e infraestructura**
+- ESLint (con `sonarjs`), Prettier, typescript-eslint.
+- husky y lint-staged, con **GGA** enganchado como hook de commit.
+- Docker Compose con PostgreSQL, base separada para tests y `.env.example`.
+- Seed con un admin, un usuario común, y algunos juegos con sus preguntas.
+- GitHub Actions: lint y tests en cada push.
+- Publicación en un hosting gratuito cuando el proyecto esté funcionando.
+
+**Dejado afuera a propósito:** S3, WebSockets, nodemailer, pdfmake, lodash, axios, decimal.js, Redux, internacionalización y modo oscuro.
+
+## 6. Partición sugerida en cambios de OpenSpec
+
+Un cambio por vez, en este orden. Cada uno con su especificación, tests primero y commits chicos.
+
+1. **Base del repo:** estructura, pnpm, Docker Compose, lint, husky, GGA y CI.
+2. **Auth y roles:** registro, login, seed del admin, guardas por rol.
+3. **Juegos y preguntas:** ABM del admin, listado y detalle.
+4. **Quiz:** sorteo de preguntas, validación y cooldown de una semana.
+5. **Calificación y reseñas:** puntaje, reseña pendiente, promedio publicado.
+6. **Moderación:** listado de reseñas pendientes y decisión del admin.
+7. **Anti review bombing:** detección, justificación y revisión.
+
+## 7. Convenciones de trabajo
+
+- **TDD:** primero el test que falla, después el código mínimo, después el refactor. Los commits reflejan ese ciclo.
+- La lógica de negocio (cooldown, promedio, umbral de 20 puntos) va en funciones o servicios **puros y fáciles de testear**. El reloj se inyecta para poder probar el cooldown de una semana sin esperar.
+- Cada cambio de OpenSpec se cierra con sus tests pasando y GGA sin observaciones pendientes.
+- No copiar código ni datos del proyecto del trabajo anterior. Solo se reutilizan las elecciones de herramientas.
+- El README explica en pocas líneas cómo se usó el flujo y cómo levantar todo con un comando.
+- Seguir la documentación oficial de OpenSpec y GGA para la instalación y configuración.
+- **Idioma:** todo en español: interfaz, README, specs de OpenSpec y mensajes de commit.
+- **GGA** usa Claude como proveedor (`PROVIDER="claude"`).
+
+## 8. Pendientes por definir
+
+- Listados concretos de géneros y de plataformas.
+- Cómo se maneja la opción Otro/Otra de géneros y plataformas (por ejemplo, un campo de texto que aclare cuál es, o crear el valor nuevo desde el ABM de la fase 2 y reasignar).
+- Si el administrador también tiene que pasar el quiz para calificar, y si sus calificaciones atípicas también se revisan.
+- Reglas concretas de GGA para este proyecto.
+- Versiones exactas de las dependencias (instalar las vigentes al arrancar).
+- Hosting para la demo.
