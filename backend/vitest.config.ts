@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    include: ['src/**/*.spec.ts'],
+    // Todavía no hay tests unitarios; los primeros llegan con el cambio 2.
+    passWithNoTests: true,
   },
 });
