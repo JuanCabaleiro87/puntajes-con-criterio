@@ -17,7 +17,7 @@
 - [x] 3.1 Generar el esqueleto con `create-next-app` (TypeScript, App Router, Tailwind, ESLint, `src/`), borrar lo que sobra y verificar que `pnpm --filter frontend build` compila.
 - [x] 3.2 Instalar las dependencias del stack del frontend (TanStack Query, React Hook Form, `@hookform/resolvers`, zod, `openapi-typescript`, `openapi-fetch`, Vitest, React Testing Library, jsdom, MSW y Playwright) e inicializar shadcn/ui. Verificar que `pnpm --filter frontend build` sigue compilando.
 - [x] 3.3 Configurar Vitest con jsdom y Testing Library. TDD: escribir el test de la página inicial (muestra "Puntajes con criterio") y verificar que falla.
-- [ ] 3.4 Implementar la página inicial y el provider de TanStack Query en el layout, y verificar que el test de 3.3 pasa.
+- [x] 3.4 Implementar la página inicial y el provider de TanStack Query en el layout, y verificar que el test de 3.3 pasa.
 
 ## 4. Base de datos y entorno
 
