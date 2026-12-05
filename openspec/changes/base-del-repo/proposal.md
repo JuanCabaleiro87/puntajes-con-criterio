@@ -7,7 +7,7 @@ El repo solo tiene el brief. Antes de implementar cualquier regla de negocio hac
 ## What Changes
 
 - Monorepo con **pnpm workspaces**: `backend/` y `frontend/`, con scripts en la raíz que corren lint, typecheck, tests y formato en ambos paquetes.
-- `backend/`: esqueleto de NestJS con TypeScript, con **todas las dependencias del stack instaladas** (Prisma con el adaptador `pg`, Passport/JWT, argon2, class-validator, class-transformer, Swagger, throttler, helmet, Jest, supertest y faker). Expone un endpoint de salud y la documentación de Swagger, con helmet y throttler aplicados.
+- `backend/`: esqueleto de NestJS con TypeScript, con **todas las dependencias del stack instaladas** (Prisma con el adaptador `pg`, Passport/JWT, argon2, class-validator, class-transformer, Swagger, throttler, helmet, Vitest, supertest y faker). Expone un endpoint de salud y la documentación de Swagger, con helmet y throttler aplicados.
 - `frontend/`: esqueleto de Next.js (App Router) con TypeScript, Tailwind y shadcn/ui, con **todas las dependencias del stack instaladas** (TanStack Query, React Hook Form, zod, openapi-typescript, Vitest, React Testing Library, MSW y Playwright). Incluye una página inicial con su test.
 - **Docker Compose** con PostgreSQL, una base para desarrollo y otra separada para tests, y `.env.example` en la raíz y en cada paquete.
 - **Calidad:** ESLint con typescript-eslint y `sonarjs`, Prettier compartido, y husky con lint-staged. El hook de pre-commit corre **GGA** (proveedor Claude) con reglas propias en `AGENTS.md`.

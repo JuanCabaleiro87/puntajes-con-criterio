@@ -87,10 +87,10 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 
 - NestJS (Express) con TypeScript.
 - Prisma con PostgreSQL (adaptador `pg`).
-- Autenticación con JWT y Passport. Hash de contraseñas con argon2 o bcrypt (a elegir).
+- Autenticación con JWT y Passport. Hash de contraseñas con argon2.
 - Validación con class-validator y class-transformer. Documentación de la API con Swagger.
 - `@nestjs/throttler` y helmet.
-- Tests: Jest, `@nestjs/testing`, supertest y faker.
+- Tests: Vitest, `@nestjs/testing`, supertest y faker. (Originalmente Jest: se cambió porque NestJS 12 es solo ESM y Jest con ESM sigue siendo experimental.)
 
 **Frontend**
 

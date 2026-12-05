@@ -28,7 +28,11 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 
 **Versiones.** Lo vigente al instalar, fijado por `pnpm-lock.yaml`. Node fijado con `.nvmrc` (26) y `engines`; pnpm fijado con `packageManager` en el `package.json` de la raíz.
 
-**ESLint: config flat por paquete, Prettier en la raíz.** Cada framework necesita plugins distintos (Next trae `eslint-config-next`; Nest usa typescript-eslint con type-checking). Las dos configs suman `eslint-plugin-sonarjs` y `eslint-config-prettier`. Prettier tiene una sola config en la raíz para que el formato sea idéntico en todo el repo. Se descarta un paquete `eslint-config` compartido porque sería un tercer workspace para pocas líneas.
+**ESLint: config flat por paquete, Prettier en la raíz.** Cada framework necesita plugins distintos (Next trae `eslint-config-next`; Nest usa typescript-eslint con type-checking). Las dos configs suman `eslint-plugin-sonarjs` y `eslint-config-prettier`. Prettier tiene una sola config en la raíz para que el formato sea idéntico en todo el repo. Se descarta un paquete `eslint-config` compartido porque sería un tercer workspace para pocas líneas. NestJS 12 genera el proyecto con oxlint: se reemplaza por ESLint porque oxlint no tiene las reglas de `sonarjs` que pide el brief.
+
+**Tests del backend con Vitest, no Jest (decidido al aplicar).** NestJS 12 es solo ESM y su CLI ya genera Vitest; Jest con ESM requiere flags experimentales de Node y algunos mocks no funcionan. Además unifica el runner con el frontend. Se actualizó el brief.
+
+**Lo que se sacó del scaffolding de Nest 12 (decidido al aplicar).** `@nestjs/observe` (telemetría hacia un servicio externo que no está en el brief), `@nestjs/mau` y el script `deploy`, y el `AGENTS.md`/`CLAUDE.md` propios de `backend/`. Las skills oficiales de Nest se movieron al `.claude/skills/` de la raíz para que Claude Code las use en todo el repo.
 
 **Hash de contraseñas: argon2.** Es el recomendado por OWASP y el paquete `argon2` trae binarios precompilados para Windows y Linux. Se descarta bcrypt por tener un algoritmo más viejo y un límite de 72 bytes. (El brief lo dejaba a elegir.)
 
@@ -36,7 +40,7 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 
 **Prisma con adaptador `pg`.** `prisma.config.ts` lee `DATABASE_URL`. Los tests usan `DATABASE_URL_TEST`, que apunta a la base `puntajes_test`. En este cambio solo se instala y se crea el schema con el datasource; no hay modelos.
 
-**Docker Compose.** Un único servicio `postgres` (imagen oficial, versión mayor fija) con volumen nombrado. Un script en `docker/postgres/init/` crea la base de tests además de la de desarrollo. El puerto del host se toma de `.env` (por defecto 5432) por si ya hay un Postgres local. Se descartan dos contenedores: duplican recursos sin aportar aislamiento real para este caso.
+**Docker Compose.** Un único servicio `postgres` (imagen oficial `postgres:18-alpine`: la 19 ya existe, pero la 18 es la que Prisma 7 tiene probada) con volumen nombrado. Un script en `docker/postgres/init/` crea la base de tests además de la de desarrollo. El puerto del host se toma de `.env` (por defecto 5432) por si ya hay un Postgres local. Se descartan dos contenedores: duplican recursos sin aportar aislamiento real para este caso.
 
 **Backend mínimo.** El prefijo global es `/api`. Hay un `HealthController` (`GET /api/health`), Swagger en `/api/docs`, `helmet()` y `ThrottlerGuard` global. El endpoint se escribe con TDD: primero el test e2e con supertest, que verifica el 200, el cuerpo y un encabezado de helmet, y después el código.
 
@@ -69,5 +73,10 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 - [GGA corre en Git Bash y necesita `gga` y `claude` en el PATH del proceso que hace el commit; VS Code puede no tener el PATH actualizado] → Reiniciar VS Code después de instalar. El hook da un mensaje claro si no encuentra `gga`.
 - [Cada commit consume una llamada a Claude y tarda unos segundos] → La caché de GGA saltea los archivos ya aprobados. El ciclo de TDD hace commits chicos, así que cada revisión es corta.
 - [argon2 tiene binario nativo y podría fallar en alguna plataforma] → Tiene binarios precompilados para las plataformas usadas. Alternativa en reserva: `@node-rs/argon2`.
-- [Versiones muy nuevas pueden tener incompatibilidades entre sí (por ejemplo ESLint con plugins)] → Se verifica con `pnpm lint` y `pnpm test` antes de cerrar el cambio. Si algo no es compatible, se baja a la última versión que funcione y se anota en este diseño.
+- [Versiones muy nuevas pueden tener incompatibilidades entre sí (por ejemplo ESLint con plugins)] → Se verifica con `pnpm lint` y `pnpm test` antes de cerrar el cambio. Si algo no es compatible, se baja a la última versión que funcione y se anota en este diseño. Lo que pasó al aplicar:
+  - El tag `latest` del CLI de Prisma apunta a una RC de Prisma 8, mientras que `@prisma/client` y `@prisma/adapter-pg` siguen en 7.10.1. El CLI quedó fijado en `7.10.1`.
+  - Vitest pasó a la 5 en los dos paquetes porque `@testing-library/jest-dom` 8 la pide.
+  - TypeScript quedó en la 6 (la 7 es la versión nativa y typescript-eslint soporta hasta la 6.0).
+  - Avisos de dependencias pares que se aceptan: los plugins de `eslint-config-next` declaran hasta ESLint 9 pero funcionan con la 10, y `openapi-typescript` declara TS 5. Esto último se prueba al generar el cliente en el cambio 2.
+- [pnpm 12 bloquea los scripts de instalación de las dependencias] → Se aprueban explícitamente en `pnpm-workspace.yaml` (`allowBuilds`): argon2, esbuild y Prisma sí; `@scarf/scarf` (telemetría), sharp y unrs-resolver no.
 - [Las reglas de GGA son un borrador] → Quedan en `AGENTS.md`, versionadas; ajustarlas invalida la caché de GGA, lo cual es lo deseado.
