@@ -17,6 +17,7 @@ El repo todavía no tiene código: solo el brief. No hay comandos de build, lint
 ## Forma de trabajo
 
 - **OpenSpec:** un cambio por vez, en el orden de la sección 6 del brief. No empezar a codear un cambio sin su especificación.
+- **Ramas:** nunca commitear ni pushear a `main`. Cada cambio de OpenSpec va en `cambio/<nombre-del-cambio>`, creada desde `main` antes de la propuesta, y termina en un PR a `main` (merge sin squash).
 - **TDD visible en el historial:** test que falla → código mínimo → refactor, en commits chicos que reflejen ese ciclo. El proceso es parte del valor del portfolio.
 - **GGA** corre como hook de commit; un cambio se cierra con tests pasando y GGA sin observaciones pendientes.
 - Instalación y configuración de OpenSpec y GGA: seguir su documentación oficial, no improvisar.
