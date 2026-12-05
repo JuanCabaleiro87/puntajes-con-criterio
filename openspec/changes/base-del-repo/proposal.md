@@ -20,6 +20,7 @@ Fuera de este cambio: modelos de Prisma, migraciones, seed y cliente de API gene
 ## Capabilities
 
 ### New Capabilities
+
 - `entorno-de-desarrollo`: lo que un desarrollador o la CI pueden esperar del repo: levantar el entorno con pocos comandos, verificar calidad desde la raíz, que cada commit pase por la revisión de GGA y que la CI valide cada push.
 
 ### Modified Capabilities

@@ -5,17 +5,17 @@
 
 ## 1. Resumen
 
-Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder calificar un juego, el usuario primero tiene que demostrar que lo jugó, respondiendo correctamente 3 preguntas sorteadas sobre ese juego. Un mecanismo contra el *review bombing* (positivo o negativo) manda a revisión de un administrador las calificaciones que se alejan demasiado del promedio.
+Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder calificar un juego, el usuario primero tiene que demostrar que lo jugó, respondiendo correctamente 3 preguntas sorteadas sobre ese juego. Un mecanismo contra el _review bombing_ (positivo o negativo) manda a revisión de un administrador las calificaciones que se alejan demasiado del promedio.
 
 **Objetivo del repo:** proyecto de portfolio que muestre un flujo de trabajo con Claude Code: especificaciones con OpenSpec, TDD y revisión con GGA (Gentleman Guardian Angel). El proceso tiene que quedar visible en el historial del repo.
 
-**Tono:** la interfaz puede tener humor en los mensajes (ejemplo: *"Andá a terminar el juego y volvé en una semana"*).
+**Tono:** la interfaz puede tener humor en los mensajes (ejemplo: _"Andá a terminar el juego y volvé en una semana"_).
 
 ## 2. Roles
 
-| Rol | Permisos |
-|---|---|
-| Usuario | Ver juegos, responder el quiz, calificar, escribir reseña opcional. |
+| Rol           | Permisos                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Usuario       | Ver juegos, responder el quiz, calificar, escribir reseña opcional.                                        |
 | Administrador | Todo lo del usuario, más: gestionar juegos y preguntas, moderar reseñas, resolver calificaciones atípicas. |
 
 - El primer administrador se crea con el **seed**. No hay pantalla para crear admins.
@@ -24,6 +24,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 ## 3. Reglas de negocio
 
 **Juegos**
+
 - RN-01: Solo los administradores crean y editan juegos.
 - RN-02: Un juego tiene los siguientes campos:
   - **Nombre** (string).
@@ -36,6 +37,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - RN-03: Al crear un juego se cargan **al menos 3 preguntas**, cada una con 4 opciones y exactamente 1 correcta.
 
 **Quiz previo a calificar**
+
 - RN-04: Para calificar, el usuario responde **3 preguntas sorteadas** entre las del juego. Si el juego tiene más de 3, el sorteo elige entre todas.
 - RN-05: Las preguntas se muestran **de una en una**. No se revela la siguiente hasta responder la actual. El backend entrega una pregunta por vez y nunca envía al cliente las siguientes ni la respuesta correcta antes de validar. El progreso del quiz (las 3 preguntas sorteadas y la pregunta actual) se guarda en el backend: si el usuario recarga la pestaña o vuelve más tarde, **retoma en la misma pregunta**, sin un nuevo sorteo.
 - RN-06: Si el usuario acierta las 3, se habilita calificar y escribir una reseña.
@@ -43,12 +45,14 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - RN-08: Tras un quiz fallado, el usuario no puede volver a intentar **ese juego** hasta que pase **una semana**. Se le muestra un mensaje de humor que lo manda a terminar el juego. El cooldown es por usuario y por juego: no le impide calificar otros juegos.
 
 **Calificación y reseñas**
+
 - RN-09: El puntaje es un entero de 1 a 100.
 - RN-10: Un usuario califica **una sola vez por juego**, y no puede editar la calificación en el MVP.
 - RN-11: La reseña es opcional y **queda pendiente de aprobación** de un administrador. El puntaje se publica igual, aunque la reseña esté pendiente.
 - RN-12: El administrador aprueba o rechaza reseñas desde un listado de pendientes.
 
 **Anti review bombing**
+
 - RN-13: La regla se activa solo si el juego tiene **al menos 5 calificaciones publicadas**.
 - RN-14: Se compara el puntaje nuevo contra el **promedio de las demás calificaciones publicadas** (sin contar la del propio usuario).
 - RN-15: Si la diferencia es **mayor a 20 puntos**, la calificación pasa a revisión: el usuario debe escribir una **justificación** y un administrador decide si la aprueba.
@@ -57,6 +61,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 ## 4. Alcance
 
 **Dentro del MVP**
+
 1. Autenticación y roles (registro, login, rutas protegidas por rol).
 2. ABM de juegos con sus preguntas (admin).
 3. Listado y detalle de juegos con puntaje promedio.
@@ -66,6 +71,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 7. Anti review bombing con justificación y revisión.
 
 **Fase 2 (fuera por ahora)**
+
 - Sugerencia de juegos por usuarios y su flujo de revisión por el admin (aceptar, editar o rechazar con comentario).
 - ABM de géneros y de plataformas (por ahora son listados fijos).
 - Subida real de imágenes.
@@ -78,6 +84,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 **Repositorio:** un solo repo con `backend/` y `frontend/`, gestionado con **pnpm** (workspaces).
 
 **Backend**
+
 - NestJS (Express) con TypeScript.
 - Prisma con PostgreSQL (adaptador `pg`).
 - Autenticación con JWT y Passport. Hash de contraseñas con argon2 o bcrypt (a elegir).
@@ -86,6 +93,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Tests: Jest, `@nestjs/testing`, supertest y faker.
 
 **Frontend**
+
 - Next.js (App Router) con TypeScript.
 - Tailwind CSS con shadcn/ui.
 - TanStack Query para el estado del servidor.
@@ -95,6 +103,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Tests: Vitest, React Testing Library, MSW y Playwright (uno o dos flujos de punta a punta).
 
 **Calidad e infraestructura**
+
 - ESLint (con `sonarjs`), Prettier, typescript-eslint.
 - husky y lint-staged, con **GGA** enganchado como hook de commit.
 - Docker Compose con PostgreSQL, base separada para tests y `.env.example`.

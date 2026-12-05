@@ -26,7 +26,7 @@
 
 ## 5. Lint, formato y tipos
 
-- [ ] 5.1 Configurar Prettier en la raíz (`.prettierrc`, `.prettierignore`) y borrar las configs de Prettier de los paquetes. Verificar con `pnpm format:check`.
+- [x] 5.1 Configurar Prettier en la raíz (`.prettierrc`, `.prettierignore`) y borrar las configs de Prettier de los paquetes. Verificar con `pnpm format:check`.
 - [ ] 5.2 Configurar ESLint flat en cada paquete con typescript-eslint, `eslint-plugin-sonarjs` y `eslint-config-prettier`. Verificar con `pnpm lint` en verde.
 - [ ] 5.3 Agregar los scripts de la raíz `lint`, `typecheck`, `test`, `format` y `format:check` con `pnpm -r`. Verificar que todos terminan en 0 y que un error de tipos introducido a propósito hace fallar `pnpm typecheck`.
 

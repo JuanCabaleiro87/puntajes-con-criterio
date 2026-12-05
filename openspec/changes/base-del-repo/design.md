@@ -7,11 +7,13 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Que los cambios 2 a 7 solo tengan que agregar código de negocio, sin tocar tooling.
 - Que el mismo comando dé el mismo resultado local y en CI.
 - Dejar instaladas todas las dependencias del stack, en sus versiones vigentes.
 
 **Non-Goals:**
+
 - Modelos de Prisma, migraciones y seed (cambio 2).
 - Generación del cliente de API desde Swagger: la dependencia se instala, pero el script se arma cuando haya endpoints reales (cambio 2).
 - Correr GGA en la CI: requiere una API key de Anthropic como secreto. Se evalúa cuando el repo sea público.
@@ -43,6 +45,7 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 **Pre-commit: GGA y después lint-staged.** `.husky/pre-commit` corre primero `gga run` y después `pnpm exec lint-staged` (eslint --fix y prettier --write sobre lo staged). Si `gga` no está en el PATH, el hook falla con un mensaje que explica cómo instalarlo o cómo omitirlo con `SKIP_GGA=1 git commit ...`. El escape es explícito para que, si alguien lo usa, quede a la vista. Se descarta que el hook pase en silencio sin GGA, porque la revisión es parte de lo que el portfolio muestra.
 
 **Configuración de GGA.** `.gga` con `PROVIDER="claude"`, `FILE_PATTERNS="*.ts,*.tsx"`, `EXCLUDE_PATTERNS="*.d.ts,*.config.ts,*.config.mts"` y `RULES_FILE="AGENTS.md"`. Los tests sí se revisan, porque en TDD su calidad importa tanto como la del código. Reglas para `AGENTS.md` (confirmadas con el usuario al revisar esta propuesta):
+
 - REJECT if: la lógica de negocio (cooldown, promedio, umbral) usa `Date.now()` o `new Date()` directo en vez del reloj inyectado.
 - REJECT if: un endpoint del quiz devuelve la respuesta correcta o preguntas todavía no alcanzadas.
 - REJECT if: hay `any` explícito, `console.log` o código comentado.
