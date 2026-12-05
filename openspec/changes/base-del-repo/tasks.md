@@ -10,7 +10,7 @@
 - [x] 2.2 Instalar las dependencias del stack del backend (Prisma, `@prisma/adapter-pg`, `pg`, Passport/JWT, argon2, class-validator, class-transformer, Swagger, throttler, helmet, `@faker-js/faker`, supertest). Verificar que `pnpm --filter backend build` sigue compilando.
 - [x] 2.3 Inicializar Prisma (`prisma.config.ts` y schema con datasource PostgreSQL y generator, sin modelos) y verificar que `prisma validate` pasa.
 - [x] 2.4 TDD: escribir el test e2e de `GET /api/health` (200, `{ status: "ok" }`, encabezado de helmet) y verificar que falla.
-- [ ] 2.5 Implementar el prefijo `/api`, `HealthController`, helmet, `ThrottlerGuard` global y Swagger en `/api/docs`, y verificar que el test de 2.4 pasa.
+- [x] 2.5 Implementar el prefijo `/api`, `HealthController`, helmet, `ThrottlerGuard` global y Swagger en `/api/docs`, y verificar que el test de 2.4 pasa.
 
 ## 3. Frontend
 
