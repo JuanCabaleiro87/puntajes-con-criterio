@@ -33,7 +33,7 @@
 ## 6. Hooks de commit con GGA
 
 - [x] 6.1 Escribir `AGENTS.md` con las reglas de GGA acordadas en la revisión de esta propuesta y `.gga` con proveedor Claude. Verificar con `gga config`.
-- [ ] 6.2 Instalar husky y lint-staged, y escribir `.husky/pre-commit` (GGA primero, lint-staged después, con mensaje y `SKIP_GGA=1` si falta `gga`). Verificar con un commit real que GGA corre y devuelve `STATUS: PASSED`.
+- [x] 6.2 Instalar husky y lint-staged, y escribir `.husky/pre-commit` (GGA primero, lint-staged después, con mensaje y `SKIP_GGA=1` si falta `gga`). Verificar con un commit real que GGA corre y devuelve `STATUS: PASSED`.
 - [ ] 6.3 Verificar que un archivo con una violación evidente (por ejemplo un `any` explícito) hace que GGA rechace el commit, y descartar ese cambio.
 
 ## 7. CI
