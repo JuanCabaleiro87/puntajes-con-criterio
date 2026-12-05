@@ -52,7 +52,9 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 - REQUIRE: validación con DTO y class-validator en todo body o query del backend, y zod en todo formulario del frontend.
 - PREFER: funciones puras y chicas, nombres en inglés en el código y textos de interfaz en español.
 
-**CI.** `.github/workflows/ci.yml` corre en `push` y `pull_request`, en ubuntu, con `pnpm/action-setup` y `actions/setup-node` (`node-version-file: .nvmrc`, cache de pnpm). Pasos: `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. No levanta Postgres porque todavía no hay tests que lo usen; se agrega en el cambio 2.
+**CI.** `.github/workflows/ci.yml` corre en `push` a `main` y en `pull_request` hacia `main` (GitHub Flow, ver brief), en ubuntu, con `pnpm/action-setup` y `actions/setup-node` (`node-version-file: .nvmrc`, cache de pnpm). Pasos: `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. No levanta Postgres porque todavía no hay tests que lo usen; se agrega en el cambio 2.
+
+**Protección de `main`.** Se configura con `gh api` (branch protection): PR obligatorio, check de CI obligatorio, sin force push. En el repo se deshabilita squash merge para conservar los commits de TDD. No se exigen aprobaciones de revisores, porque con un solo desarrollador bloquearía todos los merges.
 
 **Finales de línea.** `.gitattributes` con `* text=auto eol=lf`, para que Windows y la CI vean lo mismo y Prettier no marque diferencias de CRLF.
 

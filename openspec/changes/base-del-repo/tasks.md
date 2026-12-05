@@ -38,7 +38,8 @@
 
 ## 7. CI
 
-- [ ] 7.1 Crear `.github/workflows/ci.yml` (push y PR; install congelado, format:check, lint, typecheck y test). Verificar la sintaxis con `gh workflow view` o con el primer push, que debe terminar en verde.
+- [ ] 7.1 Crear `.github/workflows/ci.yml` (push a `main` y PR hacia `main`; install congelado, format:check, lint, typecheck y test). Verificar con el PR de este cambio, que debe terminar en verde.
+- [ ] 7.2 Pushear `main` (solo los commits de documentación previos a este cambio) y configurar con `gh api` la protección de `main`: PR obligatorio, check de CI obligatorio, sin push directo ni force push, y squash deshabilitado en el repo. Verificar que un `git push` directo a `main` es rechazado.
 
 ## 8. Documentación e integración
 
@@ -47,5 +48,6 @@
 
 ## Workflow follow-up
 
-- Pushear a `origin/main` (con autorización del usuario) y confirmar la CI en verde.
-- Archivar el cambio con `/openspec-archive-change` cuando GGA y la CI estén sin observaciones.
+- Archivar el cambio con `/openspec-archive-change` en esta misma rama.
+- Pushear `cambio/base-del-repo` y abrir el PR hacia `main` con el resumen y el link a la propuesta.
+- Mergear sin squash cuando la CI esté en verde y GGA sin observaciones.
