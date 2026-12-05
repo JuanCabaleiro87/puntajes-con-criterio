@@ -125,6 +125,7 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 - El README explica en pocas líneas cómo se usó el flujo y cómo levantar todo con un comando.
 - Seguir la documentación oficial de OpenSpec y GGA para la instalación y configuración.
 - **Ramas (GitHub Flow):** `main` siempre estable y protegida, sin push directo. Cada cambio de OpenSpec se trabaja en su rama `cambio/<nombre-del-cambio>` (propuesta, implementación y archivado). Entra a `main` con un PR, con la CI en verde y GGA sin observaciones. El merge es **sin squash**, para conservar los commits del ciclo de TDD. No hay ramas `dev` ni `testing`.
+- **Issues y tablero:** un issue de GitHub por cada cambio de OpenSpec (no por tarea: las tareas viven en `tasks.md`), con las reglas RN que cubre y el link a la propuesta. El PR del cambio lo cierra con `Closes #N`. Un GitHub Project con las columnas Por hacer, En curso y Hecho sigue el avance. Lo de la fase 2 va en issues con la etiqueta `fase-2`.
 - **Idioma:** el código (identificadores, nombres de archivos) en inglés. Todo lo demás en español: interfaz, README, specs de OpenSpec, comentarios y mensajes de commit.
 - **GGA** usa Claude como proveedor (`PROVIDER="claude"`).
 

@@ -40,6 +40,7 @@
 
 - [ ] 7.1 Crear `.github/workflows/ci.yml` (push a `main` y PR hacia `main`; install congelado, format:check, lint, typecheck y test). Verificar con el PR de este cambio, que debe terminar en verde.
 - [ ] 7.2 Pushear `main` (solo los commits de documentación previos a este cambio) y configurar con `gh api` la protección de `main`: PR obligatorio, check de CI obligatorio, sin push directo ni force push, y squash deshabilitado en el repo. Verificar que un `git push` directo a `main` es rechazado.
+- [ ] 7.3 Crear un issue por cada cambio del brief (el #1 es este) con las reglas RN que cubre, un issue `fase-2` con lo que quedó afuera, y un GitHub Project con columnas Por hacer, En curso y Hecho que los contenga. Verificar con `gh issue list` y `gh project item-list`.
 
 ## 8. Documentación e integración
 
@@ -49,5 +50,5 @@
 ## Workflow follow-up
 
 - Archivar el cambio con `/openspec-archive-change` en esta misma rama.
-- Pushear `cambio/base-del-repo` y abrir el PR hacia `main` con el resumen y el link a la propuesta.
+- Pushear `cambio/base-del-repo` y abrir el PR hacia `main` con el resumen, el link a la propuesta y `Closes #1`.
 - Mergear sin squash cuando la CI esté en verde y GGA sin observaciones.
