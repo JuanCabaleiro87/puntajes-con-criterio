@@ -1,11 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import type { Server } from 'node:http';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 
 describe('GET /api/health (e2e)', () => {
-  let app: INestApplication;
+  let app: INestApplication<Server>;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -33,7 +34,8 @@ describe('GET /api/health (e2e)', () => {
 
   it('sirve la documentación de la API en /api/docs', async () => {
     const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const document = response.body as { paths: Record<string, unknown> };
 
-    expect(response.body.paths).toHaveProperty('/api/health');
+    expect(document.paths).toHaveProperty('/api/health');
   });
 });
