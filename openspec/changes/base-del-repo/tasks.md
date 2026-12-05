@@ -21,8 +21,8 @@
 
 ## 4. Base de datos y entorno
 
-- [ ] 4.1 Crear `docker-compose.yml` con PostgreSQL, el script de init que crea la base de tests y `.env.example` (raíz y backend). Verificar con `docker compose up -d` que existen `puntajes` y `puntajes_test` (`psql -l` dentro del contenedor).
-- [ ] 4.2 Verificar que `git status` no muestra los `.env` creados a partir de los ejemplos.
+- [x] 4.1 Crear `docker-compose.yml` con PostgreSQL, el script de init que crea la base de tests y `.env.example` (raíz y backend). Verificar con `docker compose up -d` que existen `puntajes` y `puntajes_test` (`psql -l` dentro del contenedor).
+- [x] 4.2 Verificar que `git status` no muestra los `.env` creados a partir de los ejemplos.
 
 ## 5. Lint, formato y tipos
 
