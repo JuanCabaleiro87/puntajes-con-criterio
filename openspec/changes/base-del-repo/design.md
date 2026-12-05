@@ -42,15 +42,18 @@ Repo vacío salvo `brief.md`, `CLAUDE.md` y OpenSpec. El stack ya está elegido 
 
 **Pre-commit: GGA y después lint-staged.** `.husky/pre-commit` corre primero `gga run` y después `pnpm exec lint-staged` (eslint --fix y prettier --write sobre lo staged). Si `gga` no está en el PATH, el hook falla con un mensaje que explica cómo instalarlo o cómo omitirlo con `SKIP_GGA=1 git commit ...`. El escape es explícito para que, si alguien lo usa, quede a la vista. Se descarta que el hook pase en silencio sin GGA, porque la revisión es parte de lo que el portfolio muestra.
 
-**Configuración de GGA.** `.gga` con `PROVIDER="claude"`, `FILE_PATTERNS="*.ts,*.tsx"`, `EXCLUDE_PATTERNS="*.d.ts,*.config.ts,*.config.mts"` y `RULES_FILE="AGENTS.md"`. Los tests sí se revisan, porque en TDD su calidad importa tanto como la del código. Borrador de reglas para `AGENTS.md` (pendiente del brief: **confirmar al revisar esta propuesta**):
+**Configuración de GGA.** `.gga` con `PROVIDER="claude"`, `FILE_PATTERNS="*.ts,*.tsx"`, `EXCLUDE_PATTERNS="*.d.ts,*.config.ts,*.config.mts"` y `RULES_FILE="AGENTS.md"`. Los tests sí se revisan, porque en TDD su calidad importa tanto como la del código. Reglas para `AGENTS.md` (confirmadas con el usuario al revisar esta propuesta):
 - REJECT if: la lógica de negocio (cooldown, promedio, umbral) usa `Date.now()` o `new Date()` directo en vez del reloj inyectado.
 - REJECT if: un endpoint del quiz devuelve la respuesta correcta o preguntas todavía no alcanzadas.
 - REJECT if: hay `any` explícito, `console.log` o código comentado.
 - REJECT if: un controller contiene lógica de negocio en vez de delegarla a un servicio.
 - REJECT if: se agrega una librería de la lista "dejado afuera a propósito" del brief.
+- REJECT if: hay contraseñas, tokens, claves o cadenas de conexión con credenciales escritas en el código (el repo es público; van en variables de entorno).
 - REQUIRE: un test para todo servicio o función de negocio nueva o modificada.
+- REQUIRE: los umbrales de negocio (mínimo de 5 calificaciones, diferencia de 20 puntos, cooldown de 7 días, rango de 1 a 100, 3 preguntas por quiz) se usan como constantes con nombre, nunca como números sueltos.
 - REQUIRE: validación con DTO y class-validator en todo body o query del backend, y zod en todo formulario del frontend.
-- PREFER: funciones puras y chicas, nombres en inglés en el código y textos de interfaz en español.
+- REJECT if: identificadores del código (variables, funciones, clases, archivos) en español. Los textos que ve el usuario, los comentarios y los mensajes de commit van en español.
+- PREFER: funciones puras y chicas.
 
 **CI.** `.github/workflows/ci.yml` corre en `push` a `main` y en `pull_request` hacia `main` (GitHub Flow, ver brief), en ubuntu, con `pnpm/action-setup` y `actions/setup-node` (`node-version-file: .nvmrc`, cache de pnpm). Pasos: `pnpm install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. No levanta Postgres porque todavía no hay tests que lo usen; se agrega en el cambio 2.
 

@@ -125,7 +125,7 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 - El README explica en pocas líneas cómo se usó el flujo y cómo levantar todo con un comando.
 - Seguir la documentación oficial de OpenSpec y GGA para la instalación y configuración.
 - **Ramas (GitHub Flow):** `main` siempre estable y protegida, sin push directo. Cada cambio de OpenSpec se trabaja en su rama `cambio/<nombre-del-cambio>` (propuesta, implementación y archivado). Entra a `main` con un PR, con la CI en verde y GGA sin observaciones. El merge es **sin squash**, para conservar los commits del ciclo de TDD. No hay ramas `dev` ni `testing`.
-- **Idioma:** todo en español: interfaz, README, specs de OpenSpec y mensajes de commit.
+- **Idioma:** el código (identificadores, nombres de archivos) en inglés. Todo lo demás en español: interfaz, README, specs de OpenSpec, comentarios y mensajes de commit.
 - **GGA** usa Claude como proveedor (`PROVIDER="claude"`).
 
 ## 8. Pendientes por definir
@@ -133,6 +133,5 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 - Listados concretos de géneros y de plataformas.
 - Cómo se maneja la opción Otro/Otra de géneros y plataformas (por ejemplo, un campo de texto que aclare cuál es, o crear el valor nuevo desde el ABM de la fase 2 y reasignar).
 - Si el administrador también tiene que pasar el quiz para calificar, y si sus calificaciones atípicas también se revisan.
-- Reglas concretas de GGA para este proyecto.
 - Versiones exactas de las dependencias (instalar las vigentes al arrancar).
 - Hosting para la demo.
