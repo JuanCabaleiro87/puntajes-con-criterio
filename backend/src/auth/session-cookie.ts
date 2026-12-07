@@ -18,3 +18,7 @@ export function setSessionCookie(response: Response, token: string): void {
     maxAge: SESSION_TTL_SECONDS * MS_PER_SECOND,
   });
 }
+
+export function clearSessionCookie(response: Response): void {
+  response.clearCookie(SESSION_COOKIE_NAME, cookieOptions());
+}

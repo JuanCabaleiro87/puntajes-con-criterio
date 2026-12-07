@@ -4,6 +4,7 @@ import {
   ApiConflictResponse,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
@@ -16,7 +17,7 @@ import { UserDto } from '../users/user.dto.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser, Public } from './decorators.js';
 import { LoginDto, RegisterDto } from './dto/credentials.dto.js';
-import { setSessionCookie } from './session-cookie.js';
+import { clearSessionCookie, setSessionCookie } from './session-cookie.js';
 import { LOGIN_ATTEMPTS_PER_MINUTE, LOGIN_THROTTLE_WINDOW_MS } from './session.constants.js';
 
 @ApiTags('autenticación')
@@ -49,6 +50,15 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserDto> {
     return this.startSession(await this.auth.login(body), response);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiNoContentResponse({ description: 'Sesión cerrada; se borra la cookie.' })
+  @ApiUnauthorizedResponse({ description: 'Sin sesión.' })
+  logout(@Res({ passthrough: true }) response: Response): void {
+    clearSessionCookie(response);
   }
 
   @Get('me')
