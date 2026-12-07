@@ -2,8 +2,15 @@ import * as argon2 from 'argon2';
 import { vi } from 'vitest';
 import { PasswordHasher } from './password-hasher.js';
 
+// En ESM no se puede espiar un export directamente: se envuelve el módulo conservando su implementación.
+vi.mock('argon2', { spy: true });
+
 describe('PasswordHasher', () => {
   const hasher = new PasswordHasher();
+
+  beforeEach(() => {
+    vi.mocked(argon2.verify).mockClear();
+  });
 
   it('genera un hash argon2id distinto de la contraseña', async () => {
     const hash = await hasher.hash('una-clave-segura');
@@ -25,11 +32,8 @@ describe('PasswordHasher', () => {
   });
 
   it('sin hash (usuario inexistente) igual verifica contra un hash de relleno y devuelve false', async () => {
-    const verifySpy = vi.spyOn(argon2, 'verify');
-
     await expect(hasher.verify('una-clave-segura', undefined)).resolves.toBe(false);
-    expect(verifySpy).toHaveBeenCalledTimes(1);
 
-    verifySpy.mockRestore();
+    expect(argon2.verify).toHaveBeenCalledTimes(1);
   });
 });
