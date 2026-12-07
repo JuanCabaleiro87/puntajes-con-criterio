@@ -31,6 +31,7 @@ export class AuthController {
   @ApiCreatedResponse({ type: UserDto, description: 'Cuenta creada; la sesión queda iniciada.' })
   @ApiBadRequestResponse({ description: 'Datos inválidos.' })
   @ApiConflictResponse({ description: 'El nombre de usuario ya está en uso.' })
+  @ApiTooManyRequestsResponse({ description: 'Demasiados requests; esperá un minuto.' })
   async register(
     @Body() body: RegisterDto,
     @Res({ passthrough: true }) response: Response,
@@ -43,6 +44,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: LOGIN_ATTEMPTS_PER_MINUTE, ttl: LOGIN_THROTTLE_WINDOW_MS } })
   @ApiOkResponse({ type: UserDto, description: 'Sesión iniciada.' })
+  @ApiBadRequestResponse({ description: 'Faltan el usuario o la contraseña.' })
   @ApiUnauthorizedResponse({ description: 'Usuario o contraseña incorrectos.' })
   @ApiTooManyRequestsResponse({ description: 'Demasiados intentos; esperá un minuto.' })
   async login(

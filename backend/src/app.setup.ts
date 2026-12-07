@@ -2,6 +2,7 @@ import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { SESSION_COOKIE_NAME } from './auth/session.constants.js';
 
 const API_PREFIX = 'api';
 
@@ -19,6 +20,8 @@ export function configureApp(app: INestApplication): void {
     .setTitle('Puntajes con criterio')
     .setDescription('API para calificar videojuegos después de demostrar que los jugaste.')
     .setVersion('0.1.0')
+    // El nombre de esquema 'cookie' es el que usa @ApiCookieAuth() por defecto.
+    .addCookieAuth(SESSION_COOKIE_NAME, { type: 'apiKey', in: 'cookie' }, 'cookie')
     .build();
   SwaggerModule.setup(`${API_PREFIX}/docs`, app, () => SwaggerModule.createDocument(app, config));
 }
