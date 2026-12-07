@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { api } from '@/api/client';
@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { type LoginInput, loginSchema } from '@/lib/auth/credentials';
 import { safeNextPath } from '@/lib/auth/redirect';
+import { SESSION_QUERY_KEY } from '@/lib/auth/use-session';
 import { CredentialFields } from './credential-fields';
 
 const ERROR_MESSAGES: Record<number, string> = {
@@ -32,6 +33,7 @@ async function logIn(body: LoginInput) {
 /** Formulario de ingreso: al entrar vuelve a la página de `next`, si es una ruta propia. */
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const next = safeNextPath(useSearchParams().get('next'));
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -41,7 +43,8 @@ export function LoginForm() {
 
   const signIn = useMutation({
     mutationFn: logIn,
-    onSuccess: () => {
+    onSuccess: (user) => {
+      queryClient.setQueryData(SESSION_QUERY_KEY, user);
       router.push(next);
       router.refresh();
     },

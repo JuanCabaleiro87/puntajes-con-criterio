@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { api } from '@/api/client';
@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { type RegisterInput, registerSchema } from '@/lib/auth/credentials';
+import { SESSION_QUERY_KEY } from '@/lib/auth/use-session';
 import { CredentialFields } from './credential-fields';
 
 async function createAccount(body: RegisterInput) {
@@ -26,6 +27,7 @@ async function createAccount(body: RegisterInput) {
 /** Formulario de registro: valida antes de enviar y muestra los errores de la API. */
 export function RegisterForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { username: '', password: '' },
@@ -34,7 +36,8 @@ export function RegisterForm() {
 
   const signUp = useMutation({
     mutationFn: createAccount,
-    onSuccess: () => {
+    onSuccess: (user) => {
+      queryClient.setQueryData(SESSION_QUERY_KEY, user);
       router.push('/');
       router.refresh();
     },
