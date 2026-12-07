@@ -5,14 +5,17 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type { User } from '../generated/prisma/client.js';
 import { UserDto } from '../users/user.dto.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto, RegisterDto } from './dto/credentials.dto.js';
 import { setSessionCookie } from './session-cookie.js';
+import { LOGIN_ATTEMPTS_PER_MINUTE, LOGIN_THROTTLE_WINDOW_MS } from './session.constants.js';
 
 @ApiTags('autenticación')
 @Controller('auth')
@@ -33,8 +36,10 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: LOGIN_ATTEMPTS_PER_MINUTE, ttl: LOGIN_THROTTLE_WINDOW_MS } })
   @ApiOkResponse({ type: UserDto, description: 'Sesión iniciada.' })
   @ApiUnauthorizedResponse({ description: 'Usuario o contraseña incorrectos.' })
+  @ApiTooManyRequestsResponse({ description: 'Demasiados intentos; esperá un minuto.' })
   async login(
     @Body() body: LoginDto,
     @Res({ passthrough: true }) response: Response,

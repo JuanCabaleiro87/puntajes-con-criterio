@@ -12,7 +12,7 @@
 - [x] 2.1 TDD: tests unitarios de `PasswordHasher` (hash distinto de la contraseña, `verify` correcto/incorrecto, `verify` con usuario inexistente usa el hash de relleno) en rojo, y la implementación en verde.
 - [x] 2.2 TDD: tests e2e del registro (201 con cookie y sin hash en la respuesta, 400 por campo inválido, 400 si llega `role`, 409 por usuario tomado sin distinguir mayúsculas) en rojo. Implementar `UsersService`, `RegisterDto`, `ValidationPipe` global, `cookie-parser` y `POST /api/auth/register` en verde.
 - [x] 2.3 TDD: tests e2e del login (200 con cookie sin distinguir mayúsculas, 401 con el mismo mensaje para usuario inexistente y contraseña incorrecta) en rojo, y `POST /api/auth/login` en verde.
-- [ ] 2.4 TDD: test e2e del throttling del login (el sexto intento en un minuto recibe 429) en rojo, y `@Throttle` en verde.
+- [x] 2.4 TDD: test e2e del throttling del login (el sexto intento en un minuto recibe 429) en rojo, y `@Throttle` en verde.
 
 ## 3. Sesión y roles (backend)
 
