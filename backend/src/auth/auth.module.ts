@@ -8,6 +8,7 @@ import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { PasswordHasher } from './password-hasher.js';
+import { RolesGuard } from './roles.guard.js';
 import { SESSION_TTL_SECONDS } from './session.constants.js';
 
 @Module({
@@ -24,7 +25,7 @@ import { SESSION_TTL_SECONDS } from './session.constants.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, PasswordHasher, JwtStrategy, JwtAuthGuard],
-  exports: [PasswordHasher, JwtAuthGuard],
+  providers: [AuthService, PasswordHasher, JwtStrategy, JwtAuthGuard, RolesGuard],
+  exports: [PasswordHasher, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

@@ -18,7 +18,7 @@
 
 - [x] 3.1 TDD: tests e2e de la sesión (`GET /api/auth/me` 200 con cookie válida, 401 sin cookie, con cookie alterada o vencida y con usuario borrado; `/api/health` sigue público) en rojo. Implementar la estrategia `passport-jwt` desde la cookie, `JwtAuthGuard` global, `@Public()` y `@CurrentUser()` en verde.
 - [x] 3.2 TDD: test e2e del logout (204, borra la cookie y el request siguiente da 401) en rojo, y `POST /api/auth/logout` en verde.
-- [ ] 3.3 TDD: tests e2e de roles con un controller de prueba (`USER` recibe 403, `ADMIN` pasa, rol cambiado en la base durante la sesión recibe 403) en rojo, y `RolesGuard` global con `@Roles()` en verde.
+- [x] 3.3 TDD: tests e2e de roles con un controller de prueba (`USER` recibe 403, `ADMIN` pasa, rol cambiado en la base durante la sesión recibe 403) en rojo, y `RolesGuard` global con `@Roles()` en verde.
 - [ ] 3.4 Documentar en Swagger la cookie de sesión y las respuestas de error de los endpoints de auth. Verificar en `/api/docs-json`.
 
 ## 4. Seed
