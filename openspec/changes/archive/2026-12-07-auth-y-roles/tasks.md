@@ -40,7 +40,7 @@
 
 ## 7. CI e integración
 
-- [ ] 7.1 Agregar al workflow el servicio de PostgreSQL, las variables de test y el paso que verifica el cliente generado. Verificar en el PR que la CI corre los e2e contra la base y termina en verde.
+- [x] 7.1 Agregar al workflow el servicio de PostgreSQL, las variables de test y el paso que verifica el cliente generado. Verificar en el PR que la CI corre los e2e contra la base y termina en verde.
 - [x] 7.2 Probar a mano el flujo completo con los dos servidores y la base: registro, salir, ingresar con el admin del seed, entrar a `/admin`, y entrar a `/admin` con el usuario común (redirige).
 - [x] 7.3 Actualizar `CLAUDE.md` (seed, `api:generate`, `proxy.ts`, cómo marcar rutas públicas y de admin) y el README. Correr `openspec validate auth-y-roles --strict` y todos los comandos de calidad.
 
