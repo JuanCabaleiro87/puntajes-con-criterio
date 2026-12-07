@@ -1,0 +1,10 @@
+// Los modelos se agregan a partir del cambio 2 (auth-y-roles).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

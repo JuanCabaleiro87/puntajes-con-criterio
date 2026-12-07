@@ -1,0 +1,14 @@
+# 1. Revisión con IA (GGA) de los archivos staged, según las reglas de AGENTS.md.
+if [ "${SKIP_GGA:-0}" = "1" ]; then
+  echo "⚠️  SKIP_GGA=1: se omite la revisión de GGA en este commit."
+elif command -v gga >/dev/null 2>&1; then
+  gga run || exit 1
+else
+  echo "❌ GGA no está instalado, y este repo revisa cada commit con GGA."
+  echo "   Instalalo: https://github.com/Gentleman-Programming/gentleman-guardian-angel#installation"
+  echo "   Para omitir la revisión a propósito: SKIP_GGA=1 git commit ..."
+  exit 1
+fi
+
+# 2. Lint y formato de los archivos staged.
+pnpm exec lint-staged
