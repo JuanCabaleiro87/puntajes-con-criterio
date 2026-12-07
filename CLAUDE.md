@@ -15,7 +15,9 @@ Si algo del código o de un pedido contradice el brief, avisar antes de seguir. 
 Desde la raíz (corren en los dos paquetes con `pnpm -r`):
 
 - `pnpm test` · `pnpm lint` · `pnpm typecheck` · `pnpm format` / `pnpm format:check`
-- `docker compose up -d`: PostgreSQL 18 con las bases `puntajes` (desarrollo) y `puntajes_test` (tests). Requiere `.env` y `backend/.env` copiados de sus `.env.example`.
+- `docker compose up -d`: PostgreSQL 18 con las bases `puntajes` (desarrollo) y `puntajes_test` (tests). Requiere `.env`, `backend/.env` y `frontend/.env` copiados de sus `.env.example` (`JWT_SECRET` tiene que ser el mismo en backend y frontend).
+- `pnpm --filter backend exec prisma migrate deploy` y después `pnpm --filter backend db:seed`: crea el admin y el usuario común con las variables `SEED_*` (idempotente).
+- `pnpm api:generate`: exporta `backend/openapi.json` y regenera `frontend/src/api/schema.d.ts`. Correrlo después de cambiar cualquier endpoint o DTO; los dos archivos se versionan y la CI falla si quedaron desactualizados.
 - `pnpm --filter backend start:dev` (API en el puerto 3001, Swagger en `/api/docs`) · `pnpm --filter frontend dev` (web en el 3000).
 
 Un test puntual:
@@ -33,7 +35,10 @@ Prisma: `pnpm --filter backend exec prisma <comando>` (la config está en `backe
 - `backend/src/app.setup.ts` (`configureApp`) concentra el prefijo `/api`, helmet y Swagger; lo usan `main.ts` y los tests e2e, así que toda configuración global va ahí.
 - pnpm 12 exige aprobar los scripts de instalación: si una dependencia nueva lo necesita, agregarla a `allowBuilds` en `pnpm-workspace.yaml` (y preguntar antes si no es evidente por qué la necesita).
 - El hook de pre-commit corre GGA (reglas en `AGENTS.md`) y después lint-staged. Si GGA rechaza un commit, corregir lo que marca; `SKIP_GGA=1` solo con autorización explícita del usuario.
-- Las skills oficiales de NestJS están en `.claude/skills/nestjs*`. Ojo: recomiendan `@nestjs/authentication` en lugar de Passport, que es lo que dice el brief; consultarlo con el usuario antes del cambio 2.
+- Las skills oficiales de NestJS están en `.claude/skills/nestjs*`. Recomiendan `@nestjs/authentication`, pero se decidió Passport (ver brief): no migrar.
+- **Autorización en el backend:** tres guards globales en `app.module.ts`, en este orden: throttler, `JwtAuthGuard` y `RolesGuard`. Toda ruta exige sesión salvo las marcadas con `@Public()`; las de administración llevan `@Roles(Role.ADMIN)`. El usuario (y su rol) se lee de la base en cada request; en el controller se obtiene con `@CurrentUser()`.
+- **Frontend:** el navegador habla siempre con Next, que reescribe `/api/*` al backend (`API_URL`), así la cookie es de primera parte. Usar el cliente `api` de `frontend/src/api/client.ts` (openapi-fetch), nunca `fetch` a mano. `src/proxy.ts` (el middleware de Next 16) redirige según `resolveRedirect`; para proteger una página nueva, sumarla al `matcher` y a esa función. La sesión en componentes cliente se lee con `useSession()`.
+- **Tests del frontend:** MSW intercepta la red (`src/test/server.ts`, con `onUnhandledFrame: 'error'`) y `renderWithProviders` da un QueryClient nuevo por test. Lo que corre en Node (como `readSession`) va con `// @vitest-environment node`.
 
 ## Forma de trabajo
 
@@ -49,5 +54,5 @@ Prisma: `pnpm --filter backend exec prisma <comando>` (la config está en `backe
 - La lógica de negocio (cooldown de una semana, promedio publicado, umbral de 20 puntos con mínimo de 5 calificaciones) va en funciones/servicios **puros**, con el **reloj inyectado** para testear el cooldown sin esperar.
 - El quiz es estado del **backend**: entrega una pregunta por vez, nunca manda las siguientes ni la respuesta correcta al cliente, y persiste el sorteo para retomar en la misma pregunta tras recargar.
 - Las calificaciones en revisión (anti review bombing) **no** entran al promedio público hasta que un admin las aprueba.
-- JWT en cookie httpOnly; el middleware de Next protege rutas por rol.
+- JWT en cookie httpOnly; `proxy.ts` redirige por rol, pero la seguridad la pone el backend.
 - Respetar la lista de cosas "dejadas afuera a propósito" en el stack (axios, lodash, Redux, etc.): no agregarlas.
