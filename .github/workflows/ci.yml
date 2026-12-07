@@ -17,6 +17,30 @@ jobs:
   calidad:
     name: Formato, lint, tipos y tests
     runs-on: ubuntu-latest
+
+    # Base efímera para los tests e2e. Se recrea en cada corrida.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: puntajes
+          POSTGRES_PASSWORD: puntajes
+          POSTGRES_DB: puntajes_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U puntajes -d puntajes_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL_TEST: postgresql://puntajes:puntajes@localhost:5432/puntajes_test?schema=public
+      # El export del OpenAPI arma la app, que valida la configuración (no se conecta a la base).
+      DATABASE_URL: postgresql://puntajes:puntajes@localhost:5432/puntajes_test?schema=public
+      # Clave solo para la CI: firma tokens de prueba que mueren con la corrida.
+      JWT_SECRET: clave-de-la-ci-solo-para-tests-no-usar-en-otro-lado
+
     steps:
       - uses: actions/checkout@v7
 
@@ -30,6 +54,12 @@ jobs:
 
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
+
+      # Si alguien cambió la API y no regeneró el cliente, el diff lo delata.
+      - name: Cliente de la API al día
+        run: |
+          pnpm api:generate
+          git diff --exit-code -- backend/openapi.json frontend/src/api/schema.d.ts
 
       - name: Formato
         run: pnpm format:check
