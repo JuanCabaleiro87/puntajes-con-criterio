@@ -69,6 +69,19 @@ describe('Sesión (e2e)', () => {
     await me(cookie).expect(401);
   });
 
+  it('POST /api/auth/logout responde 204 y borra la cookie de sesión', async () => {
+    const { cookie } = await signUp();
+
+    const response = await request(testApp.server)
+      .post('/api/auth/logout')
+      .set('Cookie', cookie)
+      .expect(204);
+
+    const cleared = sessionCookie(response.headers);
+    expect(cleared).toMatch(/^session=;/);
+    expect(cleared).toContain('Expires=Thu, 01 Jan 1970');
+  });
+
   it('las rutas públicas siguen respondiendo sin sesión', async () => {
     await request(testApp.server).get('/api/health').expect(200);
   });
