@@ -4,7 +4,7 @@
 
 - [x] 1.1 Agregar el modelo `User` y el enum `Role` al schema y crear la primera migración (`prisma migrate dev --name usuarios`). Verificar que la migración se aplica en `puntajes` y `puntajes_test`.
 - [x] 1.2 Crear `PrismaModule`/`PrismaService` con el adaptador `pg`, sin conectar al iniciar. Verificar que `pnpm --filter backend test` sigue en verde sin la base levantada.
-- [ ] 1.3 TDD: tests de la validación de entorno (falta `JWT_SECRET`, secreto de menos de 32 caracteres, config válida) en rojo; implementar `validateEnv` y conectarlo a `ConfigModule` en verde. Agregar las variables nuevas a `backend/.env.example`.
+- [x] 1.3 TDD: tests de la validación de entorno (falta `JWT_SECRET`, secreto de menos de 32 caracteres, config válida) en rojo; implementar `validateEnv` y conectarlo a `ConfigModule` en verde. Agregar las variables nuevas a `backend/.env.example`.
 - [ ] 1.4 Configurar el `globalSetup` de los e2e (usar `DATABASE_URL_TEST` y correr `prisma migrate deploy`) y un helper para vaciar tablas. Verificar que el e2e de salud sigue pasando.
 
 ## 2. Registro e inicio de sesión (backend)
