@@ -9,4 +9,10 @@ import type { paths } from './schema';
 const baseUrl = typeof window === 'undefined' ? process.env.API_URL : window.location.origin;
 
 /** Cliente tipado de la API, generado desde el OpenAPI del backend con `pnpm api:generate`. */
-export const api = createClient<paths>({ baseUrl, credentials: 'same-origin' });
+export const api = createClient<paths>({
+  baseUrl,
+  credentials: 'same-origin',
+  // Se busca fetch en cada request, no al crear el cliente, para usar el que esté vigente
+  // (en los tests, MSW lo reemplaza después de que se importa este módulo).
+  fetch: (request) => globalThis.fetch(request),
+});
