@@ -12,6 +12,12 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       'no-console': 'error',
+      // Un `_` adelante marca que se ignora a propósito. sonarjs duplica la regla.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+      'sonarjs/no-unused-vars': 'off',
     },
   },
   // Los defaults de eslint-config-next, repetidos porque globalIgnores los reemplaza.
