@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { SESSION_QUERY_KEY } from '@/lib/auth/use-session';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { RegisterForm } from './register-form';
@@ -74,11 +75,13 @@ describe('RegisterForm', () => {
         );
       }),
     );
-    renderWithProviders(<RegisterForm />);
+    const { queryClient } = renderWithProviders(<RegisterForm />);
 
     await fillAndSubmit('juan_99', VALID_PASSWORD);
 
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith('/'));
     expect(sent).toHaveBeenCalledWith({ username: 'juan_99', password: VALID_PASSWORD });
+    // El encabezado se entera de la sesión nueva sin volver a pedirla.
+    expect(queryClient.getQueryData(SESSION_QUERY_KEY)).toMatchObject({ username: 'juan_99' });
   });
 });

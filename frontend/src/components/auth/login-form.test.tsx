@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { SESSION_QUERY_KEY } from '@/lib/auth/use-session';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { LoginForm } from './login-form';
@@ -76,11 +77,13 @@ describe('LoginForm', () => {
   it('al ingresar vuelve a la página de next', async () => {
     navigation.searchParams = new URLSearchParams({ next: '/admin' });
     loggedIn();
-    renderWithProviders(<LoginForm />);
+    const { queryClient } = renderWithProviders(<LoginForm />);
 
     await fillAndSubmit();
 
     await vi.waitFor(() => expect(navigation.router.push).toHaveBeenCalledWith('/admin'));
+    // El encabezado se entera de la sesión nueva sin volver a pedirla.
+    expect(queryClient.getQueryData(SESSION_QUERY_KEY)).toMatchObject({ username: 'juan_99' });
   });
 
   it('sin next va a la página inicial', async () => {
