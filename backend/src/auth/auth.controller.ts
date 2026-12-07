@@ -3,12 +3,15 @@ import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiOkResponse,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import type { User } from '../generated/prisma/client.js';
 import { UserDto } from '../users/user.dto.js';
 import { AuthService } from './auth.service.js';
-import { RegisterDto } from './dto/credentials.dto.js';
+import { LoginDto, RegisterDto } from './dto/credentials.dto.js';
 import { setSessionCookie } from './session-cookie.js';
 
 @ApiTags('autenticación')
@@ -25,7 +28,21 @@ export class AuthController {
     @Body() body: RegisterDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserDto> {
-    const user = await this.auth.register(body);
+    return this.startSession(await this.auth.register(body), response);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: UserDto, description: 'Sesión iniciada.' })
+  @ApiUnauthorizedResponse({ description: 'Usuario o contraseña incorrectos.' })
+  async login(
+    @Body() body: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<UserDto> {
+    return this.startSession(await this.auth.login(body), response);
+  }
+
+  private async startSession(user: User, response: Response): Promise<UserDto> {
     setSessionCookie(response, await this.auth.issueSessionToken(user));
     return UserDto.from(user);
   }

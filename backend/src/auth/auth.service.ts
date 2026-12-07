@@ -1,8 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '../generated/prisma/client.js';
 import { UsernameTakenError, UsersService } from '../users/users.service.js';
-import type { RegisterDto } from './dto/credentials.dto.js';
+import type { LoginDto, RegisterDto } from './dto/credentials.dto.js';
 import { PasswordHasher } from './password-hasher.js';
 
 /** Lo que va firmado en el JWT. El rol está solo para que el frontend redirija sin llamar a la API. */
@@ -29,6 +29,19 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Siempre verifica un hash (el de relleno si el usuario no existe) antes de decidir,
+   * para que la respuesta tarde lo mismo y no revele qué usuarios están registrados.
+   */
+  async login({ username, password }: LoginDto): Promise<User> {
+    const user = await this.users.findByUsername(username);
+    const isValid = await this.hasher.verify(password, user?.passwordHash);
+    if (!user || !isValid) {
+      throw new UnauthorizedException('Usuario o contraseña incorrectos.');
+    }
+    return user;
   }
 
   issueSessionToken(user: Pick<User, 'id' | 'role'>): Promise<string> {

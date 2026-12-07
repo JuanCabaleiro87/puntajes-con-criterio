@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsString, Length, Matches } from 'class-validator';
+import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
 import { normalizeUsername } from '../../users/username.js';
 
 export const USERNAME_MIN_LENGTH = 3;
@@ -11,6 +11,19 @@ export const PASSWORD_MAX_LENGTH = 72;
 
 const normalize = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? normalizeUsername(value) : value;
+
+/** Datos para iniciar sesión. Sin reglas de formato: cualquier dato incorrecto es un 401 genérico. */
+export class LoginDto {
+  @ApiProperty({ example: 'juan_99' })
+  @IsString({ message: 'El usuario tiene que ser texto.' })
+  @IsNotEmpty({ message: 'Ingresá tu usuario.' })
+  username!: string;
+
+  @ApiProperty()
+  @IsString({ message: 'La contraseña tiene que ser texto.' })
+  @IsNotEmpty({ message: 'Ingresá tu contraseña.' })
+  password!: string;
+}
 
 /** Datos para registrarse. Mandar cualquier otro campo (como `role`) es un 400. */
 export class RegisterDto {
