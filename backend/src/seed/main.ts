@@ -1,0 +1,31 @@
+import { existsSync } from 'node:fs';
+import { Logger } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PasswordHasher } from '../auth/password-hasher.js';
+import { PrismaClient } from '../generated/prisma/client.js';
+import { seedUsers } from './seed-users.js';
+
+// Se ejecuta con `pnpm --filter backend db:seed`, que compila antes de correrlo.
+const logger = new Logger('Seed');
+
+async function seed(): Promise<void> {
+  if (existsSync('.env')) process.loadEnvFile('.env');
+
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error('Falta la variable de entorno DATABASE_URL.');
+
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  try {
+    await seedUsers(prisma, new PasswordHasher(), process.env);
+    logger.log('Listo: administrador y usuario común creados o ya existentes.');
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+try {
+  await seed();
+} catch (error) {
+  logger.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}
