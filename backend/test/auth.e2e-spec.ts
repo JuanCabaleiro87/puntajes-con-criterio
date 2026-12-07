@@ -22,6 +22,35 @@ describe('Autenticación (e2e)', () => {
   });
 
   const register = (body: object) => request(testApp.server).post('/api/auth/register').send(body);
+  const login = (body: object) => request(testApp.server).post('/api/auth/login').send(body);
+
+  describe('POST /api/auth/login', () => {
+    const credentials = { username: 'juan_99', password: password() };
+
+    beforeEach(async () => {
+      await register(credentials).expect(201);
+    });
+
+    it('inicia sesión sin distinguir mayúsculas en el usuario y setea la cookie', async () => {
+      const response = await login({ ...credentials, username: 'JUAN_99' }).expect(200);
+
+      expect(response.body).toEqual({
+        id: expect.any(String) as string,
+        username: 'juan_99',
+        role: 'USER',
+      });
+      expect(sessionCookie(response.headers)).toContain('HttpOnly');
+    });
+
+    it('responde 401 con el mismo mensaje si el usuario no existe o la contraseña es incorrecta', async () => {
+      const unknownUser = await login({ username: 'nadie', password: password() }).expect(401);
+      const wrongPassword = await login({ username: 'juan_99', password: password() }).expect(401);
+
+      expect(unknownUser.body).toEqual(wrongPassword.body);
+      expect(sessionCookie(unknownUser.headers)).toBeUndefined();
+      expect(sessionCookie(wrongPassword.headers)).toBeUndefined();
+    });
+  });
 
   describe('POST /api/auth/register', () => {
     it('crea la cuenta con rol USER, inicia sesión y no devuelve el hash', async () => {
