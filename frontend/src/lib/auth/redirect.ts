@@ -25,3 +25,12 @@ export function resolveRedirect(path: string, session: Session): string | null {
   if (session && GUEST_ONLY_PATHS.has(path)) return HOME_PATH;
   return null;
 }
+
+/**
+ * El destino de `?next=` solo si es una ruta de este sitio. Cualquier otra cosa
+ * (otro dominio, `//host` o `/\host`) va a la página inicial, para no abrir un redirect.
+ */
+export function safeNextPath(next: string | null): string {
+  if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return HOME_PATH;
+  return next;
+}

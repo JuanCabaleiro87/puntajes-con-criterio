@@ -23,3 +23,11 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+// El ingreso no repite las reglas del registro: solo pide que los campos no estén vacíos.
+export const loginSchema = z.object({
+  username: z.string().trim().min(1, 'Ingresá tu usuario.'),
+  password: z.string().min(1, 'Ingresá tu contraseña.'),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
