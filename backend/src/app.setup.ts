@@ -1,5 +1,6 @@
-import type { INestApplication } from '@nestjs/common';
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 
 const API_PREFIX = 'api';
@@ -8,6 +9,11 @@ const API_PREFIX = 'api';
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix(API_PREFIX);
   app.use(helmet());
+  app.use(cookieParser());
+  // whitelist + forbidNonWhitelisted: un campo que el DTO no declara (como `role`) es un 400.
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+  );
 
   const config = new DocumentBuilder()
     .setTitle('Puntajes con criterio')

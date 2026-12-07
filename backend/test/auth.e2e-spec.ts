@@ -49,7 +49,7 @@ describe('Autenticación (e2e)', () => {
       await register({ username: 'Juan_99', password: password() }).expect(201);
 
       const user = await testApp.prisma.user.findUniqueOrThrow({ where: { username: 'juan_99' } });
-      expect(user.passwordHash).toMatch(/^$argon2id$/);
+      expect(user.passwordHash).toMatch(/^\$argon2id\$/);
     });
 
     it('responde 400 con un mensaje por cada campo inválido', async () => {
