@@ -7,3 +7,6 @@ backend/src/generated/
 # Generados por OpenSpec: se actualizan con `openspec update`.
 .agents/
 .claude/
+# Generados por `pnpm api:generate`.
+backend/openapi.json
+frontend/src/api/schema.d.ts

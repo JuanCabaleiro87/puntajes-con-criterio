@@ -29,9 +29,13 @@ Requisitos: Node 26, pnpm y Docker. Para commitear, además, [GGA](https://githu
 
 ```bash
 pnpm install
-cp .env.example .env && cp backend/.env.example backend/.env
+cp .env.example .env && cp backend/.env.example backend/.env && cp frontend/.env.example frontend/.env
 docker compose up -d
+pnpm --filter backend exec prisma migrate deploy
+pnpm --filter backend db:seed
 ```
+
+Antes del seed, completá en `backend/.env` un `JWT_SECRET` (el mismo en `frontend/.env`) y las credenciales `SEED_*`: el seed crea con ellas un administrador y un usuario común. No hay otra forma de crear administradores.
 
 Después, cada parte en su terminal:
 
@@ -48,3 +52,4 @@ pnpm --filter frontend dev        # Web en http://localhost:3000
 | `pnpm lint`         | ESLint en los dos paquetes                         |
 | `pnpm typecheck`    | Chequeo de tipos en los dos paquetes               |
 | `pnpm format:check` | Verifica el formato con Prettier                   |
+| `pnpm api:generate` | Regenera el cliente tipado de la API del frontend  |
