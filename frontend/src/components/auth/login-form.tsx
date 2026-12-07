@@ -13,10 +13,10 @@ import {
   UNEXPECTED_ERROR_MESSAGE,
 } from '@/api/errors';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldError, FieldGroup } from '@/components/ui/field';
 import { type LoginInput, loginSchema } from '@/lib/auth/credentials';
 import { safeNextPath } from '@/lib/auth/redirect';
+import { CredentialFields } from './credential-fields';
 
 const ERROR_MESSAGES: Record<number, string> = {
   [HTTP_UNAUTHORIZED]: 'Usuario o contraseña incorrectos.',
@@ -54,27 +54,7 @@ export function LoginForm() {
   return (
     <form noValidate onSubmit={form.handleSubmit((values) => signIn.mutate(values))}>
       <FieldGroup>
-        <Field data-invalid={!!errors.username}>
-          <FieldLabel htmlFor="username">Usuario</FieldLabel>
-          <Input
-            id="username"
-            autoComplete="username"
-            aria-invalid={!!errors.username}
-            {...form.register('username')}
-          />
-          <FieldError errors={[errors.username]} />
-        </Field>
-        <Field data-invalid={!!errors.password}>
-          <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            aria-invalid={!!errors.password}
-            {...form.register('password')}
-          />
-          <FieldError errors={[errors.password]} />
-        </Field>
+        <CredentialFields form={form} passwordAutoComplete="current-password" />
         <FieldError errors={[errors.root]} />
         <Button type="submit" disabled={signIn.isPending}>
           Ingresar

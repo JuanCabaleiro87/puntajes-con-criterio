@@ -13,9 +13,9 @@ import {
   UNEXPECTED_ERROR_MESSAGE,
 } from '@/api/errors';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldError, FieldGroup } from '@/components/ui/field';
 import { type RegisterInput, registerSchema } from '@/lib/auth/credentials';
+import { CredentialFields } from './credential-fields';
 
 async function createAccount(body: RegisterInput) {
   const { data, response } = await api.POST('/api/auth/register', { body });
@@ -56,27 +56,7 @@ export function RegisterForm() {
   return (
     <form noValidate onSubmit={form.handleSubmit((values) => signUp.mutate(values))}>
       <FieldGroup>
-        <Field data-invalid={!!errors.username}>
-          <FieldLabel htmlFor="username">Usuario</FieldLabel>
-          <Input
-            id="username"
-            autoComplete="username"
-            aria-invalid={!!errors.username}
-            {...form.register('username')}
-          />
-          <FieldError errors={[errors.username]} />
-        </Field>
-        <Field data-invalid={!!errors.password}>
-          <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={!!errors.password}
-            {...form.register('password')}
-          />
-          <FieldError errors={[errors.password]} />
-        </Field>
+        <CredentialFields form={form} passwordAutoComplete="new-password" />
         <FieldError errors={[errors.root]} />
         <Button type="submit" disabled={signUp.isPending}>
           Crear cuenta
