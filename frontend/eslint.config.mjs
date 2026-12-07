@@ -21,6 +21,14 @@ export default defineConfig([
     },
   },
   // Los defaults de eslint-config-next, repetidos porque globalIgnores los reemplaza.
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'playwright-report/**']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    'playwright-report/**',
+    // Generado por `pnpm api:generate`.
+    'src/api/schema.d.ts',
+  ]),
   prettier,
 ]);

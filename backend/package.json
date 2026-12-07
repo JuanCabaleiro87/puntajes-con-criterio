@@ -9,6 +9,7 @@
   "scripts": {
     "build": "nest build",
     "db:seed": "nest build && node dist/seed/main.js",
+    "openapi:export": "nest build && node dist/openapi/export.js",
     "postinstall": "prisma generate",
     "start": "nest start",
     "start:dev": "nest start --watch",

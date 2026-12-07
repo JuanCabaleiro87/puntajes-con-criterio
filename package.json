@@ -12,7 +12,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "api:generate": "pnpm --filter backend openapi:export && pnpm --filter frontend api:generate"
   },
   "devDependencies": {
     "husky": "^9.1.7",
