@@ -53,7 +53,7 @@ Las respuestas devuelven un `UserDto` (`id`, `username`, `role`), nunca la entid
 
 **Rutas de administración en los tests.** Todavía no hay ninguna (llegan con el cambio 3). El comportamiento de `@Roles` se prueba en el e2e con un controller de prueba registrado solo en el módulo del test, en vez de agregar a la app un endpoint que no hace nada.
 
-**Seed.** La lógica vive en `seedUsers(prisma, hasher, credentials)`: un upsert por `username`, con test unitario. Un entry point la llama, compilado con el build de Nest, y se ejecuta con `pnpm --filter backend db:seed`. Lee `SEED_ADMIN_*` y `SEED_USER_*`, y falla indicando la variable faltante antes de escribir nada. Se compila en vez de correr TypeScript directo porque el cliente generado de Prisma y los imports `.js` de ESM hacen frágil la ejecución sin build.
+**Seed.** La lógica vive en `seedUsers(prisma, hasher, credentials)`: un upsert por `username`, con tests e2e contra la base de tests (así se verifica la idempotencia y el login real de cada cuenta). Un entry point la llama, compilado con el build de Nest, y se ejecuta con `pnpm --filter backend db:seed`. Lee `SEED_ADMIN_*` y `SEED_USER_*`, y falla indicando la variable faltante antes de escribir nada. Se compila en vez de correr TypeScript directo porque el cliente generado de Prisma y los imports `.js` de ESM hacen frágil la ejecución sin build.
 
 **Tests e2e con base real.** El `globalSetup` de `vitest.config.e2e.ts` apunta `DATABASE_URL` a `DATABASE_URL_TEST` y corre `prisma migrate deploy`. Cada archivo de tests vacía las tablas en `beforeEach`. Los tests de throttling usan su propio módulo, para no frenar al resto.
 

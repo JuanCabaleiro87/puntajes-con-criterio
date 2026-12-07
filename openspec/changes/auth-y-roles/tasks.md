@@ -23,7 +23,7 @@
 
 ## 4. Seed
 
-- [ ] 4.1 TDD: tests de `seedUsers` (crea admin y usuario, es idempotente, falla sin tocar la base si falta una variable) en rojo, y la implementación en verde.
+- [x] 4.1 TDD: tests e2e de `seedUsers` contra la base de tests (crea admin y usuario, es idempotente, falla sin tocar la base si falta una variable) en rojo, y la implementación en verde.
 - [ ] 4.2 Crear el entry point del seed y el script `db:seed`, y agregar `SEED_*` a `backend/.env.example`. Verificar con `pnpm --filter backend db:seed` dos veces seguidas y un login real con cada cuenta.
 
 ## 5. Cliente de la API
