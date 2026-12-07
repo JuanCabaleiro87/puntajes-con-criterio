@@ -1,15 +1,19 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { JwtStrategy } from './jwt.strategy.js';
 import { PasswordHasher } from './password-hasher.js';
 import { SESSION_TTL_SECONDS } from './session.constants.js';
 
 @Module({
   imports: [
     UsersModule,
+    PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -20,7 +24,7 @@ import { SESSION_TTL_SECONDS } from './session.constants.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, PasswordHasher],
-  exports: [PasswordHasher],
+  providers: [AuthService, PasswordHasher, JwtStrategy, JwtAuthGuard],
+  exports: [PasswordHasher, JwtAuthGuard],
 })
 export class AuthModule {}

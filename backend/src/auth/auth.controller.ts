@@ -1,7 +1,8 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiTags,
@@ -13,6 +14,7 @@ import type { Response } from 'express';
 import type { User } from '../generated/prisma/client.js';
 import { UserDto } from '../users/user.dto.js';
 import { AuthService } from './auth.service.js';
+import { CurrentUser, Public } from './decorators.js';
 import { LoginDto, RegisterDto } from './dto/credentials.dto.js';
 import { setSessionCookie } from './session-cookie.js';
 import { LOGIN_ATTEMPTS_PER_MINUTE, LOGIN_THROTTLE_WINDOW_MS } from './session.constants.js';
@@ -22,6 +24,7 @@ import { LOGIN_ATTEMPTS_PER_MINUTE, LOGIN_THROTTLE_WINDOW_MS } from './session.c
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  @Public()
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   @ApiCreatedResponse({ type: UserDto, description: 'Cuenta creada; la sesión queda iniciada.' })
@@ -34,6 +37,7 @@ export class AuthController {
     return this.startSession(await this.auth.register(body), response);
   }
 
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: LOGIN_ATTEMPTS_PER_MINUTE, ttl: LOGIN_THROTTLE_WINDOW_MS } })
@@ -45,6 +49,14 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserDto> {
     return this.startSession(await this.auth.login(body), response);
+  }
+
+  @Get('me')
+  @ApiCookieAuth()
+  @ApiOkResponse({ type: UserDto, description: 'Usuario de la sesión, leído de la base.' })
+  @ApiUnauthorizedResponse({ description: 'Sin sesión o con la sesión vencida.' })
+  me(@CurrentUser() user: User): UserDto {
+    return UserDto.from(user);
   }
 
   private async startSession(user: User, response: Response): Promise<UserDto> {
