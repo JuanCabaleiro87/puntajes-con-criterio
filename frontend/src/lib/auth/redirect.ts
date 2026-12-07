@@ -10,7 +10,18 @@ export const LOGIN_PATH = '/ingresar';
 export const REGISTER_PATH = '/registro';
 export const ADMIN_PATH = '/admin';
 
+const GUEST_ONLY_PATHS = new Set([LOGIN_PATH, REGISTER_PATH]);
+
+function isAdminPath(path: string): boolean {
+  return path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`);
+}
+
 /** Adónde redirigir a quien pide `path`, o null si puede pasar. */
-export function resolveRedirect(_path: string, _session: Session): string | null {
+export function resolveRedirect(path: string, session: Session): string | null {
+  if (isAdminPath(path)) {
+    if (!session) return `${LOGIN_PATH}?next=${encodeURIComponent(path)}`;
+    return session.role === 'ADMIN' ? null : HOME_PATH;
+  }
+  if (session && GUEST_ONLY_PATHS.has(path)) return HOME_PATH;
   return null;
 }
