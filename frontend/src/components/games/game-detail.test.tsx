@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { gameDetail } from '@/test/fixtures/games';
 import { renderWithProviders } from '@/test/render';
@@ -38,9 +38,16 @@ describe('GameDetail', () => {
       'src',
       game.imageUrl,
     );
-    for (const name of ['Acción', 'Plataformas', 'PC', 'Nintendo Switch']) {
-      expect(screen.getByText(name)).toBeInTheDocument();
-    }
+    const genres = within(screen.getByRole('list', { name: 'Géneros' }));
+    expect(genres.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Acción',
+      'Plataformas',
+    ]);
+    const platforms = within(screen.getByRole('list', { name: 'Plataformas' }));
+    expect(platforms.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'PC',
+      'Nintendo Switch',
+    ]);
     expect(screen.getByText('Sin calificaciones todavía')).toBeInTheDocument();
   });
 

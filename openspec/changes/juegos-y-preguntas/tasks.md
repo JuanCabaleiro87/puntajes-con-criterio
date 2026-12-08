@@ -78,7 +78,7 @@
   - Cambiar de página y elegir 50 por página actualiza la URL y vuelve a la página 1.
   - Muestra un mensaje si el catálogo está vacío.
   - Muestra el reemplazo si la imagen no carga.
-- [ ] 6.3 TDD: tests del detalle en rojo, y `/juegos/[id]` en verde. Casos: muestra descripción, géneros y plataformas, y "no encontrado" ante un 404.
+- [x] 6.3 TDD: tests del detalle en rojo, y `/juegos/[id]` en verde. Casos: muestra descripción, géneros y plataformas, y "no encontrado" ante un 404.
 - [ ] 6.4 Verificar que `/` y `/juegos/[id]` se ven sin sesión y que `proxy.ts` no las intercepta (con un test de `resolveRedirect` si cambia).
 
 ## 7. Administración de juegos (frontend)

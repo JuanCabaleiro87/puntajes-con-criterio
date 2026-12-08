@@ -18,3 +18,17 @@ export function useGamePage({ page, pageSize }: CatalogParams) {
     },
   });
 }
+
+export const gameQueryKey = (id: string) => [...GAMES_QUERY_KEY, 'detail', id] as const;
+
+/** El detalle público de un juego. Un 404 llega como `ApiError` con ese código. */
+export function useGame(id: string) {
+  return useQuery({
+    queryKey: gameQueryKey(id),
+    queryFn: async () => {
+      const { data, response } = await api.GET('/api/games/{id}', { params: { path: { id } } });
+      if (!data) throw new ApiError(response.status);
+      return data;
+    },
+  });
+}

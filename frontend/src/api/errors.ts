@@ -13,3 +13,5 @@ export const TOO_MANY_REQUESTS_MESSAGE =
   'Demasiados intentos seguidos. Respirá hondo y probá de nuevo en un minuto.';
 export const UNEXPECTED_ERROR_MESSAGE =
   'Algo salió mal de nuestro lado. Probá de nuevo en un rato.';
+
+export const HTTP_NOT_FOUND = 404;
