@@ -10,7 +10,7 @@
 
 - [x] 2.1 TDD: tests e2e de `GET /api/admin/genres` y `GET /api/admin/platforms`: 200 ordenados para admin, 403 para `USER` y 401 sin sesión. En rojo, y el módulo `games` con los dos endpoints en verde. Los datos se cargan desde el test.
 - [x] 2.2 TDD: tests e2e del alta (201 con 3 preguntas válidas, y 403 para `USER`) en rojo, y `POST /api/admin/games` con sus DTOs en verde.
-- [ ] 2.3 TDD: tests e2e de validación del alta en rojo, y las validaciones en verde. Casos:
+- [x] 2.3 TDD: tests e2e de validación del alta en rojo, y las validaciones en verde. Casos:
   - Nombre vacío o de más de 100 caracteres.
   - Año no entero, anterior a 1970 o posterior al año del reloj sobreescrito.
   - Descripción de 301 caracteres.
