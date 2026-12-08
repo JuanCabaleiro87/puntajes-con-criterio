@@ -541,7 +541,7 @@ export interface operations {
     GamesController_list: {
         parameters: {
             query?: {
-                page?: Record<string, never>;
+                page?: number;
                 pageSize?: 10 | 20 | 50 | 100;
             };
             header?: never;
