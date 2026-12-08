@@ -1,0 +1,67 @@
+import { screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { gameDetail } from '@/test/fixtures/games';
+import { renderWithProviders } from '@/test/render';
+import { server } from '@/test/server';
+import { GameDetail } from './game-detail';
+
+const GAME_URL = '/api/games/:id';
+
+describe('GameDetail', () => {
+  it('muestra los datos públicos del juego', async () => {
+    const game = gameDetail({
+      name: 'Hollow Knight',
+      year: 2017,
+      description: 'Un caballero explora un reino de insectos.',
+      genres: [
+        { id: 1, name: 'Acción' },
+        { id: 9, name: 'Plataformas' },
+      ],
+      platforms: [
+        { id: 1, name: 'PC' },
+        { id: 11, name: 'Nintendo Switch' },
+      ],
+    });
+    server.use(
+      http.get(GAME_URL, ({ params }) =>
+        params.id === game.id ? HttpResponse.json(game) : HttpResponse.json({}, { status: 404 }),
+      ),
+    );
+    renderWithProviders(<GameDetail id={game.id} />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Hollow Knight' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('2017')).toBeInTheDocument();
+    expect(screen.getByText('Un caballero explora un reino de insectos.')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Hollow Knight' })).toHaveAttribute(
+      'src',
+      game.imageUrl,
+    );
+    for (const name of ['Acción', 'Plataformas', 'PC', 'Nintendo Switch']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    expect(screen.getByText('Sin calificaciones todavía')).toBeInTheDocument();
+  });
+
+  it('muestra "no encontrado" si el juego no existe', async () => {
+    server.use(
+      http.get(GAME_URL, () =>
+        HttpResponse.json({ statusCode: 404, message: 'No existe ese juego.' }, { status: 404 }),
+      ),
+    );
+    renderWithProviders(<GameDetail id="no-existe" />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos ese juego' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute('href', '/');
+  });
+
+  it('si la API falla por otro motivo muestra un error', async () => {
+    server.use(http.get(GAME_URL, () => HttpResponse.json({}, { status: 500 })));
+    renderWithProviders(<GameDetail id="cualquiera" />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos cargar el juego/);
+  });
+});
