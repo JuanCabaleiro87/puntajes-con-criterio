@@ -16,7 +16,7 @@ Desde la raíz (corren en los dos paquetes con `pnpm -r`):
 
 - `pnpm test` · `pnpm lint` · `pnpm typecheck` · `pnpm format` / `pnpm format:check`
 - `docker compose up -d`: PostgreSQL 18 con las bases `puntajes` (desarrollo) y `puntajes_test` (tests). Requiere `.env`, `backend/.env` y `frontend/.env` copiados de sus `.env.example` (`JWT_SECRET` tiene que ser el mismo en backend y frontend).
-- `pnpm --filter backend exec prisma migrate deploy` y después `pnpm --filter backend db:seed`: crea el admin y el usuario común con las variables `SEED_*` (idempotente).
+- `pnpm --filter backend exec prisma migrate deploy` y después `pnpm --filter backend db:seed`: crea el admin y el usuario común con las variables `SEED_*`, y los géneros, las plataformas y los juegos de ejemplo (`backend/src/seed/data/`). Es idempotente.
 - `pnpm api:generate`: exporta `backend/openapi.json` y regenera `frontend/src/api/schema.d.ts`. Correrlo después de cambiar cualquier endpoint o DTO; los dos archivos se versionan y la CI falla si quedaron desactualizados.
 - `pnpm --filter backend start:dev` (API en el puerto 3001, Swagger en `/api/docs`) · `pnpm --filter frontend dev` (web en el 3000).
 
@@ -27,7 +27,7 @@ Un test puntual:
 - Frontend (`src/**/*.test.tsx`): `pnpm --filter frontend exec vitest run src/app/page.test.tsx`
 - Filtrar por nombre: agregar `-t "texto del it"`.
 
-Prisma: `pnpm --filter backend exec prisma <comando>` (la config está en `backend/prisma.config.ts`, el cliente se genera en `backend/src/generated/`, que está ignorado).
+Prisma: `pnpm --filter backend exec prisma <comando>` (la config está en `backend/prisma.config.ts`, el cliente se genera en `backend/src/generated/`, que está ignorado). En Prisma 7, `migrate dev` no regenera el cliente: después de cambiar el schema, correr también `prisma generate`. El índice único parcial de los juegos usa la preview feature `partialIndexes`.
 
 ## Notas técnicas
 
@@ -38,6 +38,8 @@ Prisma: `pnpm --filter backend exec prisma <comando>` (la config está en `backe
 - Las skills oficiales de NestJS están en `.claude/skills/nestjs*`. Recomiendan `@nestjs/authentication`, pero se decidió Passport (ver brief): no migrar.
 - **Autorización en el backend:** tres guards globales en `app.module.ts`, en este orden: throttler, `JwtAuthGuard` y `RolesGuard`. Toda ruta exige sesión salvo las marcadas con `@Public()`; las de administración llevan `@Roles(Role.ADMIN)`. El usuario (y su rol) se lee de la base en cada request; en el controller se obtiene con `@CurrentUser()`.
 - **Frontend:** el navegador habla siempre con Next, que reescribe `/api/*` al backend (`API_URL`), así la cookie es de primera parte. Usar el cliente `api` de `frontend/src/api/client.ts` (openapi-fetch), nunca `fetch` a mano. `src/proxy.ts` (el middleware de Next 16) redirige según `resolveRedirect`; para proteger una página nueva, sumarla al `matcher` y a esa función. La sesión en componentes cliente se lee con `useSession()`.
+- **Reloj:** la hora sale del provider `Clock` (`backend/src/clock/`), nunca de `new Date()` en la lógica. En los e2e, `createTestApp({ now })` la fija con `FixedClock`.
+- **Juegos:** las respuestas públicas se arman campo por campo (`GameSummaryDto.from`, `GameDto.from`) y nunca incluyen preguntas; las preguntas con su respuesta correcta solo salen por `/api/admin/...`. Un juego dado de baja tiene `deletedAt` y no aparece en ningún listado.
 - **Tests del frontend:** MSW intercepta la red (`src/test/server.ts`, con `onUnhandledFrame: 'error'`) y `renderWithProviders` da un QueryClient nuevo por test. Lo que corre en Node (como `readSession`) va con `// @vitest-environment node`.
 
 ## Forma de trabajo

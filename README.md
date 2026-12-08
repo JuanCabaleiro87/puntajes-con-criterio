@@ -35,7 +35,7 @@ pnpm --filter backend exec prisma migrate deploy
 pnpm --filter backend db:seed
 ```
 
-Antes del seed, completá en `backend/.env` un `JWT_SECRET` (el mismo en `frontend/.env`) y las credenciales `SEED_*`: el seed crea con ellas un administrador y un usuario común. No hay otra forma de crear administradores.
+Antes del seed, completá en `backend/.env` un `JWT_SECRET` (el mismo en `frontend/.env`) y las credenciales `SEED_*`: el seed crea con ellas un administrador y un usuario común. No hay otra forma de crear administradores. También carga los géneros, las plataformas y siete juegos de ejemplo con sus preguntas. Se puede correr las veces que haga falta: no duplica nada ni pisa lo que se haya editado.
 
 Después, cada parte en su terminal:
 
