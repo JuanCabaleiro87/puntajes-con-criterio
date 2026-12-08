@@ -7,7 +7,8 @@ export interface CatalogParams {
   pageSize: PageSize;
 }
 
-const isPageSize = (value: number): value is PageSize => PAGE_SIZES.some((size) => size === value);
+export const isPageSize = (value: number): value is PageSize =>
+  PAGE_SIZES.some((size) => size === value);
 
 /** Lee `pagina` y `porPagina` de la URL. Un valor inválido se reemplaza por el de por defecto. */
 export function parseCatalogParams(searchParams: Pick<URLSearchParams, 'get'>): CatalogParams {

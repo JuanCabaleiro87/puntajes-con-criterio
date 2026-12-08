@@ -13,7 +13,7 @@ import {
   type CatalogParams,
   catalogHref,
   PAGE_SIZES,
-  type PageSize,
+  isPageSize,
   parseCatalogParams,
 } from '@/lib/games/catalog-params';
 import { useGamePage } from '@/lib/games/use-games';
@@ -80,7 +80,10 @@ export function GameCatalog() {
           <span id="page-size-label">Juegos por página</span>
           <Select
             value={String(params.pageSize)}
-            onValueChange={(value) => goTo({ page: 1, pageSize: Number(value) as PageSize })}
+            onValueChange={(value) => {
+              const pageSize = Number(value);
+              if (isPageSize(pageSize)) goTo({ page: 1, pageSize });
+            }}
           >
             <SelectTrigger aria-labelledby="page-size-label" size="sm">
               <SelectValue />
