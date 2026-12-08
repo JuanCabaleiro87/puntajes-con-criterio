@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { Clock } from '../clock/clock.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateGameDto, GameDataDto } from './dto/game-input.dto.js';
 import { GameDto } from './dto/game.dto.js';
@@ -17,22 +18,36 @@ export class GamesService {
 
   async create(input: CreateGameDto): Promise<GameDto> {
     await this.assertValidGameData(input);
-    const game = await this.prisma.game.create({
-      data: {
-        ...this.gameColumns(input),
-        genres: { connect: input.genreIds.map((id) => ({ id })) },
-        platforms: { connect: input.platformIds.map((id) => ({ id })) },
-        questions: {
-          create: input.questions.map(({ text, options, correctOption }) => ({
-            text,
-            options,
-            correctOption,
-          })),
+    const game = await this.withUniqueName(() =>
+      this.prisma.game.create({
+        data: {
+          ...this.gameColumns(input),
+          genres: { connect: input.genreIds.map((id) => ({ id })) },
+          platforms: { connect: input.platformIds.map((id) => ({ id })) },
+          questions: {
+            create: input.questions.map(({ text, options, correctOption }) => ({
+              text,
+              options,
+              correctOption,
+            })),
+          },
         },
-      },
-      include: WITH_OPTIONS,
-    });
+        include: WITH_OPTIONS,
+      }),
+    );
     return GameDto.from(game);
+  }
+
+  /** Traduce el choque con el índice único parcial (nombre y año entre los activos) a un 409. */
+  private async withUniqueName<T>(write: () => Promise<T>): Promise<T> {
+    try {
+      return await write();
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('Ya existe un juego con ese nombre y año.');
+      }
+      throw error;
+    }
   }
 
   private gameColumns({ name, year, description, imageUrl }: GameDataDto) {
