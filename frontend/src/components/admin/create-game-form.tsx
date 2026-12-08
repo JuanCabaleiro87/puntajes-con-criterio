@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form';
 import { api } from '@/api/client';
 import { ApiError, saveErrorMessage } from '@/api/errors';
+import { useToast } from '@/components/toaster';
 import { Button } from '@/components/ui/button';
 import { FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import {
@@ -34,6 +35,7 @@ async function createGame(body: CreateGameValues) {
 export function CreateGameForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const form = useForm<CreateGameValues>({
     resolver: zodResolver(createGameSchema),
     defaultValues: {
@@ -50,8 +52,12 @@ export function CreateGameForm() {
 
   const create = useMutation({
     mutationFn: createGame,
-    onSuccess: async () => {
+    onSuccess: async (game) => {
       await queryClient.invalidateQueries({ queryKey: GAMES_QUERY_KEY });
+      toast.add({ title: 'Juego creado', description: `${game.name} ya está en el catálogo.` });
+      // Next conserva el estado de las páginas visitadas: sin esto, la próxima alta arrancaría
+      // con los datos de este juego.
+      form.reset();
       router.push(ADMIN_GAMES_PATH);
     },
     onError: (error) => form.setError('root', { message: saveErrorMessage(error) }),
