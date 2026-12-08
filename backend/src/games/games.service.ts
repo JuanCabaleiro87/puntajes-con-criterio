@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import { Clock } from '../clock/clock.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -33,6 +39,10 @@ export class GamesService {
     return { items: games.map((game) => GameSummaryDto.from(game)), total, page, pageSize };
   }
 
+  async findOne(id: string): Promise<GameDto> {
+    return GameDto.from(await this.findActive(id));
+  }
+
   async create(input: CreateGameDto): Promise<GameDto> {
     await this.assertValidGameData(input);
     const game = await this.withUniqueName(() =>
@@ -65,6 +75,15 @@ export class GamesService {
       }
       throw error;
     }
+  }
+
+  /** Un juego activo, o 404. Un id que no es uuid es, para quien pregunta, un juego que no existe. */
+  private async findActive(id: string) {
+    const game = isUUID(id)
+      ? await this.prisma.game.findFirst({ where: { id, ...ACTIVE }, include: WITH_OPTIONS })
+      : null;
+    if (!game) throw new NotFoundException('No existe ese juego.');
+    return game;
   }
 
   private gameColumns({ name, year, description, imageUrl }: GameDataDto) {
