@@ -16,10 +16,9 @@ import {
   type QuestionValues,
 } from '@/lib/games/game-schema';
 import { GAMES_QUERY_KEY } from '@/lib/games/use-games';
+import { ADMIN_GAMES_PATH } from './admin-game-list';
 import { GameDataFields } from './game-data-fields';
 import { QuestionFields, type QuestionsFormValues } from './question-fields';
-
-export const ADMIN_GAMES_PATH = '/admin/juegos';
 
 /** Una pregunta vacía. Sin opción correcta marcada: el esquema la exige antes de enviar. */
 export const emptyQuestion = (): QuestionValues =>

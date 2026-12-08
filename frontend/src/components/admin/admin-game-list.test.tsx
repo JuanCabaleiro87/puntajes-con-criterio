@@ -55,8 +55,7 @@ describe('AdminGameList', () => {
     const user = userEvent.setup();
 
     await user.click((await rowOf('Doom')).getByRole('button', { name: 'Dar de baja' }));
-    const dialog = within(await screen.findByRole('alertdialog'));
-    expect(dialog.getByText(/Doom/)).toBeInTheDocument();
+    const dialog = within(await screen.findByRole('alertdialog', { name: '¿Dar de baja Doom?' }));
     await user.click(dialog.getByRole('button', { name: 'Dar de baja' }));
 
     await vi.waitFor(() =>
