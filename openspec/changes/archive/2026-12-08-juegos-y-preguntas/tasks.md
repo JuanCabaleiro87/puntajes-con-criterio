@@ -106,7 +106,7 @@
 ## 9. Documentación y cierre
 
 - [x] 9.1 Actualizar el brief: sacar de "Pendientes" los listados de géneros y plataformas y la opción Otro/Otra, dejarlos decididos en RN-02, y anotar el orden por promedio para el cambio 5. Actualizar README y CLAUDE.md si cambió algún comando o convención.
-- [ ] 9.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [x] 9.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Catálogo sin sesión.
   - Alta, edición y baja como admin.
   - ABM de preguntas.
