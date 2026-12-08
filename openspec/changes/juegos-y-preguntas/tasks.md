@@ -49,7 +49,7 @@
   - 204, el juego sigue en la base con `deletedAt` y desaparece del catálogo.
   - Una segunda baja da 404.
   - 403 para `USER`.
-- [ ] 4.3 TDD: tests e2e de ver, agregar y editar preguntas en rojo, y los endpoints `GET`, `POST` y `PUT` de `/api/admin/games/:id/questions` en verde. Casos:
+- [x] 4.3 TDD: tests e2e de ver, agregar y editar preguntas en rojo, y los endpoints `GET`, `POST` y `PUT` de `/api/admin/games/:id/questions` en verde. Casos:
   - Ver devuelve las preguntas con la correcta.
   - Agregar da 201; editar cambia la correcta.
   - Las validaciones de una pregunta.
