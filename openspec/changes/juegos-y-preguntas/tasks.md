@@ -23,7 +23,7 @@
 
 ## 3. Catálogo público (backend)
 
-- [ ] 3.1 TDD: tests e2e del listado en rojo, y `GET /api/games` (`@Public()`) en verde. Casos:
+- [x] 3.1 TDD: tests e2e del listado en rojo, y `GET /api/games` (`@Public()`) en verde. Casos:
   - Sin sesión, la respuesta es 200.
   - Por defecto, página 1 y tamaño 20.
   - Página 2 con tamaño 10 sobre 25 juegos.
