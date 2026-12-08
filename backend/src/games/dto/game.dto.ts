@@ -4,8 +4,13 @@ import { GameOptionDto } from './game-option.dto.js';
 
 export type GameWithOptions = Game & { genres: Genre[]; platforms: Platform[] };
 
-/** Lo que la API muestra de un juego. Se arma campo por campo: nunca incluye las preguntas. */
-export class GameDto {
+const byName = (a: GameOptionDto, b: GameOptionDto) => a.name.localeCompare(b.name, 'es');
+
+/**
+ * Lo que el listado muestra de un juego. Las respuestas se arman campo por campo: nunca
+ * incluyen las preguntas, aunque la consulta las traiga.
+ */
+export class GameSummaryDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -14,9 +19,6 @@ export class GameDto {
 
   @ApiProperty({ example: 1995 })
   year!: number;
-
-  @ApiProperty()
-  description!: string;
 
   @ApiProperty({ format: 'uri' })
   imageUrl!: string;
@@ -34,13 +36,11 @@ export class GameDto {
   })
   averageScore!: number | null;
 
-  static from(game: GameWithOptions): GameDto {
-    const byName = (a: GameOptionDto, b: GameOptionDto) => a.name.localeCompare(b.name, 'es');
+  static from(game: GameWithOptions): GameSummaryDto {
     return {
       id: game.id,
       name: game.name,
       year: game.year,
-      description: game.description,
       imageUrl: game.imageUrl,
       genres: game.genres.map((genre) => GameOptionDto.from(genre)).sort(byName),
       platforms: game.platforms.map((platform) => GameOptionDto.from(platform)).sort(byName),
@@ -48,4 +48,28 @@ export class GameDto {
       averageScore: null,
     };
   }
+}
+
+/** El detalle de un juego: lo del listado más la descripción. */
+export class GameDto extends GameSummaryDto {
+  @ApiProperty()
+  description!: string;
+
+  static from(game: GameWithOptions): GameDto {
+    return { ...GameSummaryDto.from(game), description: game.description };
+  }
+}
+
+export class GamePageDto {
+  @ApiProperty({ type: [GameSummaryDto] })
+  items!: GameSummaryDto[];
+
+  @ApiProperty({ description: 'Cantidad total de juegos activos.' })
+  total!: number;
+
+  @ApiProperty({ example: 1 })
+  page!: number;
+
+  @ApiProperty({ example: 20 })
+  pageSize!: number;
 }

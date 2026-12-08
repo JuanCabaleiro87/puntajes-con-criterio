@@ -3,11 +3,13 @@ import { Clock } from '../clock/clock.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateGameDto, GameDataDto } from './dto/game-input.dto.js';
-import { GameDto } from './dto/game.dto.js';
+import { GameDto, type GamePageDto, GameSummaryDto } from './dto/game.dto.js';
+import type { ListGamesQueryDto } from './dto/list-games-query.dto.js';
 import { normalizeGameName } from './game-limits.js';
 import { isValidReleaseYear } from './release-year.js';
 
 const WITH_OPTIONS = { genres: true, platforms: true } as const;
+const ACTIVE = { deletedAt: null };
 
 @Injectable()
 export class GamesService {
@@ -15,6 +17,21 @@ export class GamesService {
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
   ) {}
+
+  /** Juegos activos ordenados por nombre (sin distinguir mayúsculas) y, a igual nombre, por año. */
+  async list({ page, pageSize }: ListGamesQueryDto): Promise<GamePageDto> {
+    const [games, total] = await this.prisma.$transaction([
+      this.prisma.game.findMany({
+        where: ACTIVE,
+        orderBy: [{ normalizedName: 'asc' }, { year: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: WITH_OPTIONS,
+      }),
+      this.prisma.game.count({ where: ACTIVE }),
+    ]);
+    return { items: games.map((game) => GameSummaryDto.from(game)), total, page, pageSize };
+  }
 
   async create(input: CreateGameDto): Promise<GameDto> {
     await this.assertValidGameData(input);
