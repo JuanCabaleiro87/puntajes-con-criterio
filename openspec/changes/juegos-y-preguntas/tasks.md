@@ -101,7 +101,7 @@
 
 - [x] 8.1 Agregar un proveedor de avisos (toasts) con el `Toast` de base-ui, sin dependencias nuevas, en el layout y en `renderWithProviders`. Verificar con `typecheck` y `lint`.
 - [x] 8.2 TDD: tests del alta en rojo, y el arreglo en verde. Casos: al crear, se muestra el aviso de éxito; después, el formulario queda vacío con 3 preguntas. Next 16 conserva el estado de las rutas visitadas, así que sin vaciarlo el formulario mostraba el juego anterior.
-- [ ] 8.3 Agregar a la página de alta el enlace para volver al listado de juegos, compartido con la edición. Verificar con `next build`.
+- [x] 8.3 Agregar a la página de alta el enlace para volver al listado de juegos, compartido con la edición. Verificar con `next build`.
 
 ## 9. Documentación y cierre
 
