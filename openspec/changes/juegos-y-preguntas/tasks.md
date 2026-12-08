@@ -32,7 +32,7 @@
   - Una página fuera de rango da la lista vacía con el total real.
   - Los dados de baja no aparecen.
   - `averageScore` es `null`.
-- [ ] 3.2 TDD: tests e2e del detalle en rojo, y `GET /api/games/:id` (`@Public()`) en verde. Casos:
+- [x] 3.2 TDD: tests e2e del detalle en rojo, y `GET /api/games/:id` (`@Public()`) en verde. Casos:
   - Sin sesión, 200 con todos los datos públicos.
   - Inexistente, dado de baja o con un id que no es uuid: 404.
   - Ni el detalle ni el listado contienen `questions`, `options` ni `correctOption`.
