@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,8 +31,16 @@ export function ConfirmDialog({
   onConfirm,
   disabled,
 }: ConfirmDialogProps) {
+  const [open, setOpen] = useState(false);
+
+  // La acción de base-nova es un botón común: hay que cerrar el diálogo a mano al confirmar.
+  const confirm = () => {
+    setOpen(false);
+    onConfirm();
+  };
+
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button variant="outline" size="sm" disabled={disabled} />}>
         {actionLabel}
       </AlertDialogTrigger>
@@ -43,7 +51,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction variant="destructive" onClick={confirm}>
             {actionLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
