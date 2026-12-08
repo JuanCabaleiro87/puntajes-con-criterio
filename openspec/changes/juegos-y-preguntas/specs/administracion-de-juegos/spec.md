@@ -189,12 +189,17 @@ El seed SHALL cargar _The Legend of Zelda: Ocarina of Time_, _Doom_, _Hollow Kni
 
 ### Requirement: Pantallas de administración de juegos
 
-El frontend SHALL ofrecer a los administradores, dentro de `/admin`, el listado de juegos con acciones para editar y dar de baja, y un formulario de alta y edición con selección múltiple de géneros y plataformas, la URL de la imagen y la carga de preguntas. Cada pantalla MUST validar los datos antes de enviarlos, mostrar los errores del servidor y pedir confirmación antes de dar de baja un juego o borrar una pregunta.
+El frontend SHALL ofrecer a los administradores, dentro de `/admin`, el listado de juegos con acciones para editar y dar de baja, y un formulario de alta y edición con selección múltiple de géneros y plataformas, la URL de la imagen y la carga de preguntas. Cada pantalla MUST validar los datos antes de enviarlos, mostrar los errores del servidor y pedir confirmación antes de dar de baja un juego o borrar una pregunta. El alta y la edición MUST tener un enlace para volver al listado.
 
 #### Scenario: Alta desde el formulario
 
 - **WHEN** un administrador completa el formulario de alta con datos válidos y 3 preguntas
-- **THEN** el juego se crea y vuelve al listado de administración, donde aparece
+- **THEN** el juego se crea, se muestra un aviso de que se creó con éxito y vuelve al listado de administración, donde aparece
+
+#### Scenario: Una nueva alta arranca vacía
+
+- **WHEN** un administrador crea un juego y vuelve a entrar al formulario de alta
+- **THEN** el formulario está vacío, con 3 preguntas sin completar
 
 #### Scenario: Error de validación
 

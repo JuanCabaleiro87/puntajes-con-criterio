@@ -97,10 +97,16 @@
   - Borrar pide confirmación.
   - Un 409 al borrar muestra que el juego necesita al menos 3 preguntas.
 
-## 8. Documentación y cierre
+## 8. Ajustes de la prueba manual
 
-- [x] 8.1 Actualizar el brief: sacar de "Pendientes" los listados de géneros y plataformas y la opción Otro/Otra, dejarlos decididos en RN-02, y anotar el orden por promedio para el cambio 5. Actualizar README y CLAUDE.md si cambió algún comando o convención.
-- [ ] 8.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [ ] 8.1 Agregar un proveedor de avisos (toasts) con el `Toast` de base-ui, sin dependencias nuevas, en el layout y en `renderWithProviders`. Verificar con `typecheck` y `lint`.
+- [ ] 8.2 TDD: tests del alta en rojo, y el arreglo en verde. Casos: al crear, se muestra el aviso de éxito; después, el formulario queda vacío con 3 preguntas. Next 16 conserva el estado de las rutas visitadas, así que sin vaciarlo el formulario mostraba el juego anterior.
+- [ ] 8.3 Agregar a la página de alta el enlace para volver al listado de juegos, compartido con la edición. Verificar con `next build`.
+
+## 9. Documentación y cierre
+
+- [x] 9.1 Actualizar el brief: sacar de "Pendientes" los listados de géneros y plataformas y la opción Otro/Otra, dejarlos decididos en RN-02, y anotar el orden por promedio para el cambio 5. Actualizar README y CLAUDE.md si cambió algún comando o convención.
+- [ ] 9.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Catálogo sin sesión.
   - Alta, edición y baja como admin.
   - ABM de preguntas.
