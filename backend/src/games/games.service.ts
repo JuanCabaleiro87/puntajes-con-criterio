@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { Clock } from '../clock/clock.js';
-import { isUniqueViolation } from '../prisma/prisma-errors.js';
+import { isRecordNotFound, isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateGameDto, GameDataDto } from './dto/game-input.dto.js';
 import { GameDto, type GamePageDto, GameSummaryDto } from './dto/game.dto.js';
@@ -16,6 +16,7 @@ import { isValidReleaseYear } from './release-year.js';
 
 const WITH_OPTIONS = { genres: true, platforms: true } as const;
 const ACTIVE = { deletedAt: null };
+const GAME_NOT_FOUND = 'No existe ese juego.';
 
 @Injectable()
 export class GamesService {
@@ -65,7 +66,10 @@ export class GamesService {
     return GameDto.from(game);
   }
 
-  /** Traduce el choque con el índice único parcial (nombre y año entre los activos) a un 409. */
+  /**
+   * Traduce los errores de una escritura: el choque con el índice único parcial (nombre y año
+   * entre los activos) es un 409, y un juego que dejó de existir, un 404.
+   */
   private async withUniqueName<T>(write: () => Promise<T>): Promise<T> {
     try {
       return await write();
@@ -73,8 +77,27 @@ export class GamesService {
       if (isUniqueViolation(error)) {
         throw new ConflictException('Ya existe un juego con ese nombre y año.');
       }
+      if (isRecordNotFound(error)) throw new NotFoundException(GAME_NOT_FOUND);
       throw error;
     }
+  }
+
+  async update(id: string, input: GameDataDto): Promise<GameDto> {
+    await this.findActive(id);
+    await this.assertValidGameData(input);
+    const game = await this.withUniqueName(() =>
+      this.prisma.game.update({
+        // Repetir la condición de activo cubre una baja que llegue entre la búsqueda y el update.
+        where: { id, ...ACTIVE },
+        data: {
+          ...this.gameColumns(input),
+          genres: { set: input.genreIds.map((genreId) => ({ id: genreId })) },
+          platforms: { set: input.platformIds.map((platformId) => ({ id: platformId })) },
+        },
+        include: WITH_OPTIONS,
+      }),
+    );
+    return GameDto.from(game);
   }
 
   /** Un juego activo, o 404. Un id que no es uuid es, para quien pregunta, un juego que no existe. */
@@ -82,7 +105,7 @@ export class GamesService {
     const game = isUUID(id)
       ? await this.prisma.game.findFirst({ where: { id, ...ACTIVE }, include: WITH_OPTIONS })
       : null;
-    if (!game) throw new NotFoundException('No existe ese juego.');
+    if (!game) throw new NotFoundException(GAME_NOT_FOUND);
     return game;
   }
 

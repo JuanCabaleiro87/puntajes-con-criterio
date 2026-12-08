@@ -1,6 +1,9 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
@@ -9,7 +12,7 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators.js';
 import { Role } from '../generated/prisma/client.js';
-import { CreateGameDto } from './dto/game-input.dto.js';
+import { CreateGameDto, GameDataDto } from './dto/game-input.dto.js';
 import { GameDto } from './dto/game.dto.js';
 import { GamesService } from './games.service.js';
 
@@ -26,7 +29,17 @@ export class AdminGamesController {
   @HttpCode(HttpStatus.CREATED)
   @ApiCreatedResponse({ type: GameDto, description: 'Juego creado con sus preguntas.' })
   @ApiBadRequestResponse({ description: 'Datos inválidos.' })
+  @ApiConflictResponse({ description: 'Ya existe un juego activo con ese nombre y año.' })
   create(@Body() body: CreateGameDto): Promise<GameDto> {
     return this.games.create(body);
+  }
+
+  @Put(':id')
+  @ApiOkResponse({ type: GameDto, description: 'Juego editado. Las preguntas no cambian.' })
+  @ApiBadRequestResponse({ description: 'Datos inválidos.' })
+  @ApiNotFoundResponse({ description: 'El juego no existe o fue dado de baja.' })
+  @ApiConflictResponse({ description: 'Ya existe un juego activo con ese nombre y año.' })
+  update(@Param('id') id: string, @Body() body: GameDataDto): Promise<GameDto> {
+    return this.games.update(id, body);
   }
 }
