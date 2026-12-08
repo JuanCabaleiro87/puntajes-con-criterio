@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { gameDetail } from '@/test/fixtures/games';
@@ -112,6 +112,49 @@ describe('CreateGameForm', () => {
       genreIds: [3],
       platformIds: [6],
       questions,
+    });
+  });
+
+  describe('después de crear un juego', () => {
+    const createValidGame = async () => {
+      server.use(
+        http.post(CREATE_URL, () =>
+          HttpResponse.json(gameDetail({ name: 'Chrono Trigger' }), { status: 201 }),
+        ),
+      );
+      renderWithProviders(<CreateGameForm />);
+      const user = userEvent.setup();
+      await fillGameData(user);
+      await fillQuestions(user);
+      await user.click(screen.getByRole('button', { name: 'Crear juego' }));
+      await vi.waitFor(() => expect(navigation.router.push).toHaveBeenCalled());
+    };
+
+    it('avisa que se creó con éxito', async () => {
+      await createValidGame();
+
+      expect(await screen.findByText('Juego creado')).toBeInTheDocument();
+      expect(screen.getByText('Chrono Trigger ya está en el catálogo.')).toBeInTheDocument();
+    });
+
+    it('deja el formulario vacío para la próxima alta', async () => {
+      await createValidGame();
+
+      await vi.waitFor(() => expect(screen.getByLabelText('Nombre')).toHaveValue(''));
+      expect(screen.getByLabelText('Año')).toHaveValue(null);
+      expect(screen.getByLabelText('Descripción')).toHaveValue('');
+      expect(screen.getByLabelText('URL de la imagen')).toHaveValue('');
+      expect(screen.getByRole('checkbox', { name: 'RPG' })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'SNES' })).not.toBeChecked();
+      const questionBlocks = screen.getAllByRole('group', { name: /^Pregunta \d$/ });
+      expect(questionBlocks).toHaveLength(3);
+      for (const block of questionBlocks) {
+        expect(within(block).getByLabelText('Pregunta')).toHaveValue('');
+        expect(within(block).getByLabelText('Opción 1')).toHaveValue('');
+        expect(
+          within(block).getByRole('radio', { name: 'Opción 1 es la correcta' }),
+        ).not.toBeChecked();
+      }
     });
   });
 
