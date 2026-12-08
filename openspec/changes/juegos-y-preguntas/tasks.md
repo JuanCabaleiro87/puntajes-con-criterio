@@ -72,8 +72,8 @@
 
 ## 6. Catálogo público (frontend)
 
-- [ ] 6.1 Agregar los componentes de shadcn `checkbox`, `radio-group`, `textarea`, `select`, `alert-dialog` y `badge`. Verificar con `pnpm --filter frontend typecheck` y `lint`.
-- [ ] 6.2 TDD: tests del componente del catálogo con MSW en rojo, y la página inicial con el componente en verde. Casos:
+- [x] 6.1 Agregar los componentes de shadcn `checkbox`, `radio-group`, `textarea`, `select`, `alert-dialog` y `badge`. Verificar con `pnpm --filter frontend typecheck` y `lint`.
+- [x] 6.2 TDD: tests del componente del catálogo con MSW en rojo, y la página inicial con el componente en verde. Casos:
   - Muestra imagen, nombre, año y "Sin calificaciones todavía".
   - Cambiar de página y elegir 50 por página actualiza la URL y vuelve a la página 1.
   - Muestra un mensaje si el catálogo está vacío.
