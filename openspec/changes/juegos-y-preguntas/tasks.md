@@ -63,7 +63,7 @@
 
 ## 5. Seed del catálogo
 
-- [ ] 5.1 Escribir en `backend/src/seed/data/` los géneros, las plataformas y los 7 juegos de ejemplo, cada uno con al menos 4 preguntas e imagen. Verificar a mano que las URLs de las imágenes cargan.
+- [x] 5.1 Escribir en `backend/src/seed/data/` los géneros, las plataformas y los 7 juegos de ejemplo, cada uno con al menos 4 preguntas e imagen. Verificar a mano que las URLs de las imágenes cargan.
 - [ ] 5.2 TDD: tests e2e de `seedCatalog` en rojo, y la implementación en verde, llamada desde el entry point del seed. Casos:
   - Crea todos los géneros, todas las plataformas (incluidas Otro y Otra) y los 7 juegos con sus preguntas.
   - Un segundo seed no duplica nada.
