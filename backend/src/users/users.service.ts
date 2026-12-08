@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type User } from '../generated/prisma/client.js';
+import type { User } from '../generated/prisma/client.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { normalizeUsername } from './username.js';
 
@@ -8,8 +9,6 @@ export class UsernameTakenError extends Error {
     super(`El usuario ${username} ya existe.`);
   }
 }
-
-const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 
 @Injectable()
 export class UsersService {
@@ -20,12 +19,7 @@ export class UsersService {
     try {
       return await this.prisma.user.create({ data: { username: normalized, passwordHash } });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === UNIQUE_CONSTRAINT_VIOLATION
-      ) {
-        throw new UsernameTakenError(normalized);
-      }
+      if (isUniqueViolation(error)) throw new UsernameTakenError(normalized);
       throw error;
     }
   }
