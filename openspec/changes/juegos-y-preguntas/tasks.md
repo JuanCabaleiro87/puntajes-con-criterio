@@ -83,7 +83,7 @@
 
 ## 7. Administración de juegos (frontend)
 
-- [ ] 7.1 TDD: tests de los esquemas zod de juego y pregunta en rojo, y `src/lib/games/` en verde. Casos: los mismos límites que el backend, el año máximo según la fecha actual, y opciones repetidas sin distinguir mayúsculas.
+- [x] 7.1 TDD: tests de los esquemas zod de juego y pregunta en rojo, y `src/lib/games/` en verde. Casos: los mismos límites que el backend, el año máximo según la fecha actual, y opciones repetidas sin distinguir mayúsculas.
 - [ ] 7.2 TDD: tests del formulario de alta en rojo, y `/admin/juegos/nuevo` en verde. Casos:
   - Arranca con 3 preguntas.
   - Marca el error si no hay plataformas y no envía nada.
