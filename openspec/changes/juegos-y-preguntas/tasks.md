@@ -39,7 +39,7 @@
 
 ## 4. Edición, baja y banco de preguntas (backend)
 
-- [ ] 4.1 TDD: tests e2e de la edición en rojo, y `PUT /api/admin/games/:id` en verde. Casos:
+- [x] 4.1 TDD: tests e2e de la edición en rojo, y `PUT /api/admin/games/:id` en verde. Casos:
   - 200, y el detalle público refleja el cambio.
   - Las mismas validaciones del alta.
   - 409 si choca con otro juego.
