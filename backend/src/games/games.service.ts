@@ -1,0 +1,56 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { Clock } from '../clock/clock.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { CreateGameDto, GameDataDto } from './dto/game-input.dto.js';
+import { GameDto } from './dto/game.dto.js';
+import { normalizeGameName } from './game-limits.js';
+import { isValidReleaseYear } from './release-year.js';
+
+const WITH_OPTIONS = { genres: true, platforms: true } as const;
+
+@Injectable()
+export class GamesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {}
+
+  async create(input: CreateGameDto): Promise<GameDto> {
+    await this.assertValidGameData(input);
+    const game = await this.prisma.game.create({
+      data: {
+        ...this.gameColumns(input),
+        genres: { connect: input.genreIds.map((id) => ({ id })) },
+        platforms: { connect: input.platformIds.map((id) => ({ id })) },
+        questions: {
+          create: input.questions.map(({ text, options, correctOption }) => ({
+            text,
+            options,
+            correctOption,
+          })),
+        },
+      },
+      include: WITH_OPTIONS,
+    });
+    return GameDto.from(game);
+  }
+
+  private gameColumns({ name, year, description, imageUrl }: GameDataDto) {
+    return { name, normalizedName: normalizeGameName(name), year, description, imageUrl };
+  }
+
+  /** Lo que class-validator no puede ver solo: el año contra el reloj y que existan los ids. */
+  private async assertValidGameData(input: GameDataDto): Promise<void> {
+    const errors: string[] = [];
+    if (!isValidReleaseYear(input.year, this.clock.now())) {
+      errors.push('El año no puede ser posterior al año actual.');
+    }
+    const [genres, platforms] = await Promise.all([
+      this.prisma.genre.count({ where: { id: { in: input.genreIds } } }),
+      this.prisma.platform.count({ where: { id: { in: input.platformIds } } }),
+    ]);
+    if (genres !== input.genreIds.length) errors.push('Algún género no existe.');
+    if (platforms !== input.platformIds.length) errors.push('Alguna plataforma no existe.');
+    if (errors.length > 0) throw new BadRequestException(errors);
+  }
+}

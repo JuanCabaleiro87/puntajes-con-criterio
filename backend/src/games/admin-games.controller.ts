@@ -1,0 +1,32 @@
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { Roles } from '../auth/decorators.js';
+import { Role } from '../generated/prisma/client.js';
+import { CreateGameDto } from './dto/game-input.dto.js';
+import { GameDto } from './dto/game.dto.js';
+import { GamesService } from './games.service.js';
+
+@ApiTags('administración de juegos')
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Sin sesión.' })
+@ApiForbiddenResponse({ description: 'Solo para administradores.' })
+@Roles(Role.ADMIN)
+@Controller('admin/games')
+export class AdminGamesController {
+  constructor(private readonly games: GamesService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiCreatedResponse({ type: GameDto, description: 'Juego creado con sus preguntas.' })
+  @ApiBadRequestResponse({ description: 'Datos inválidos.' })
+  create(@Body() body: CreateGameDto): Promise<GameDto> {
+    return this.games.create(body);
+  }
+}

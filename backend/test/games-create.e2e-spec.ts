@@ -1,4 +1,4 @@
-﻿import request from 'supertest';
+import request from 'supertest';
 import { Role } from '../src/generated/prisma/client.js';
 import { createTestApp, type TestApp } from './utils/app.js';
 import { signInAs } from './utils/auth.js';
@@ -43,7 +43,7 @@ describe('Alta de juegos (e2e)', () => {
       description: payload.description,
       imageUrl: payload.imageUrl,
       genres: [
-        { id: options.genreIds[1], name: 'AcciÃ³n' },
+        { id: options.genreIds[1], name: 'Acción' },
         { id: options.genreIds[0], name: 'RPG' },
       ],
       platforms: [{ id: options.platformIds[0], name: 'SNES' }],
@@ -61,7 +61,7 @@ describe('Alta de juegos (e2e)', () => {
     ).toEqual(expect.arrayContaining(payload.questions));
   });
 
-  it('un usuario comÃºn recibe 403 y no se crea nada', async () => {
+  it('un usuario común recibe 403 y no se crea nada', async () => {
     const userCookie = await signInAs(testApp, Role.USER);
 
     await createGame(userCookie, validGamePayload(options)).expect(403);
