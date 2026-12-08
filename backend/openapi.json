@@ -152,6 +152,516 @@
           "autenticación"
         ]
       }
+    },
+    "/api/games": {
+      "get": {
+        "operationId": "GamesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Juegos activos, ordenados por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamePageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Página o tamaño de página inválidos."
+          }
+        },
+        "tags": [
+          "catálogo"
+        ]
+      }
+    },
+    "/api/games/{id}": {
+      "get": {
+        "operationId": "GamesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos públicos del juego, sin sus preguntas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "catálogo"
+        ]
+      }
+    },
+    "/api/admin/genres": {
+      "get": {
+        "operationId": "GameOptionsController_genres",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Géneros ordenados por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameOptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
+    },
+    "/api/admin/platforms": {
+      "get": {
+        "operationId": "GameOptionsController_platforms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Plataformas ordenadas por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameOptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
+    },
+    "/api/admin/games": {
+      "post": {
+        "operationId": "AdminGamesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Juego creado con sus preguntas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "409": {
+            "description": "Ya existe un juego activo con ese nombre y año."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
+    },
+    "/api/admin/games/{id}": {
+      "put": {
+        "operationId": "AdminGamesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Juego editado. Las preguntas no cambian.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          },
+          "409": {
+            "description": "Ya existe un juego activo con ese nombre y año."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminGamesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Juego dado de baja; se conserva en la base."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o ya fue dado de baja."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
+    },
+    "/api/admin/games/{gameId}/questions": {
+      "get": {
+        "operationId": "AdminQuestionsController_list",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preguntas del juego, con la correcta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      },
+      "post": {
+        "operationId": "AdminQuestionsController_create",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pregunta agregada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pregunta inválida."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
+    },
+    "/api/admin/games/{gameId}/questions/{questionId}": {
+      "put": {
+        "operationId": "AdminQuestionsController_update",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pregunta editada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pregunta inválida."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminQuestionsController_remove",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Pregunta borrada."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          },
+          "409": {
+            "description": "El juego quedaría con menos de 3 preguntas."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "administración de juegos"
+        ]
+      }
     }
   },
   "info": {
@@ -253,6 +763,337 @@
         "required": [
           "username",
           "password"
+        ]
+      },
+      "GameOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "RPG"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "GameSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Chrono Trigger"
+          },
+          "year": {
+            "type": "number",
+            "example": 1995
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameOptionDto"
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameOptionDto"
+            }
+          },
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Promedio de las calificaciones publicadas; null si todavía no hay."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "year",
+          "imageUrl",
+          "genres",
+          "platforms",
+          "averageScore"
+        ]
+      },
+      "GamePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Cantidad total de juegos activos."
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "GameDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Chrono Trigger"
+          },
+          "year": {
+            "type": "number",
+            "example": 1995
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameOptionDto"
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameOptionDto"
+            }
+          },
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Promedio de las calificaciones publicadas; null si todavía no hay."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "year",
+          "imageUrl",
+          "genres",
+          "platforms",
+          "averageScore",
+          "description"
+        ]
+      },
+      "QuestionInputDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "¿Cómo se llama el protagonista?",
+            "maxLength": 300
+          },
+          "options": {
+            "minItems": 4,
+            "maxItems": 4,
+            "example": [
+              "Crono",
+              "Marle",
+              "Lucca",
+              "Frog"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correctOption": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "example": 0
+          }
+        },
+        "required": [
+          "text",
+          "options",
+          "correctOption"
+        ]
+      },
+      "CreateGameDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chrono Trigger",
+            "maxLength": 100
+          },
+          "year": {
+            "type": "number",
+            "example": 1995,
+            "minimum": 1970
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "https://example.com/chrono-trigger.jpg",
+            "format": "uri"
+          },
+          "genreIds": {
+            "minItems": 1,
+            "example": [
+              1
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "platformIds": {
+            "minItems": 1,
+            "example": [
+              1
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "questions": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionInputDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "year",
+          "description",
+          "imageUrl",
+          "genreIds",
+          "platformIds",
+          "questions"
+        ]
+      },
+      "GameDataDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chrono Trigger",
+            "maxLength": 100
+          },
+          "year": {
+            "type": "number",
+            "example": 1995,
+            "minimum": 1970
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "https://example.com/chrono-trigger.jpg",
+            "format": "uri"
+          },
+          "genreIds": {
+            "minItems": 1,
+            "example": [
+              1
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "platformIds": {
+            "minItems": 1,
+            "example": [
+              1
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "year",
+          "description",
+          "imageUrl",
+          "genreIds",
+          "platformIds"
+        ]
+      },
+      "QuestionDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "¿Cómo se llama el protagonista?",
+            "maxLength": 300
+          },
+          "options": {
+            "minItems": 4,
+            "maxItems": 4,
+            "example": [
+              "Crono",
+              "Marle",
+              "Lucca",
+              "Frog"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correctOption": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "example": 0
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "text",
+          "options",
+          "correctOption",
+          "id"
         ]
       }
     }

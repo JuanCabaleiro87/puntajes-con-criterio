@@ -59,7 +59,7 @@
   - Con 4 preguntas, 204 y quedan 3.
   - Con 3 preguntas, 409 y siguen 3.
   - Borrados simultáneos de las 4 preguntas de un juego: solo uno se concreta y quedan 3. Va directo contra el servicio y con el pool de conexiones ya abierto, porque por HTTP los requests no llegaban a superponerse. Se comprobó que sin el `FOR UPDATE` el test falla.
-- [ ] 4.5 Documentar en Swagger las respuestas de error de los endpoints nuevos y correr `pnpm api:generate`. Verificar que el test e2e del OpenAPI pasa y que los archivos generados quedan commiteados.
+- [x] 4.5 Documentar en Swagger las respuestas de error de los endpoints nuevos y correr `pnpm api:generate`. Verificar que el test e2e del OpenAPI pasa y que los archivos generados quedan commiteados.
 
 ## 5. Seed del catálogo
 
