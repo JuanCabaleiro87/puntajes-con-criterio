@@ -55,10 +55,10 @@
   - Las validaciones de una pregunta.
   - 404 si el juego está dado de baja o si la pregunta es de otro juego.
   - 403 para `USER`.
-- [ ] 4.4 TDD: tests e2e del borrado de preguntas en rojo, y `DELETE /api/admin/games/:id/questions/:questionId` en verde, con la transacción que bloquea el juego. Casos:
+- [x] 4.4 TDD: tests e2e del borrado de preguntas en rojo, y `DELETE /api/admin/games/:id/questions/:questionId` en verde, con la transacción que bloquea el juego. Casos:
   - Con 4 preguntas, 204 y quedan 3.
   - Con 3 preguntas, 409 y siguen 3.
-  - Dos borrados simultáneos sobre un juego con 4 preguntas: uno da 204, el otro 409, y quedan 3.
+  - Borrados simultáneos de las 4 preguntas de un juego: solo uno se concreta y quedan 3. Va directo contra el servicio y con el pool de conexiones ya abierto, porque por HTTP los requests no llegaban a superponerse. Se comprobó que sin el `FOR UPDATE` el test falla.
 - [ ] 4.5 Documentar en Swagger las respuestas de error de los endpoints nuevos y correr `pnpm api:generate`. Verificar que el test e2e del OpenAPI pasa y que los archivos generados quedan commiteados.
 
 ## 5. Seed del catálogo

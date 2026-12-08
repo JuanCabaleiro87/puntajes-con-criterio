@@ -1,9 +1,21 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
@@ -48,5 +60,13 @@ export class AdminQuestionsController {
     @Body() body: QuestionInputDto,
   ): Promise<QuestionDto> {
     return this.questions.update(gameId, questionId, body);
+  }
+
+  @Delete(':questionId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Pregunta borrada.' })
+  @ApiConflictResponse({ description: 'El juego quedaría con menos de 3 preguntas.' })
+  remove(@Param('gameId') gameId: string, @Param('questionId') questionId: string): Promise<void> {
+    return this.questions.remove(gameId, questionId);
   }
 }

@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { QuestionsService } from '../src/games/questions.service.js';
 import { Role } from '../src/generated/prisma/client.js';
 import { createTestApp, type TestApp } from './utils/app.js';
 import { signInAs } from './utils/auth.js';
@@ -65,15 +66,20 @@ describe('Borrado de preguntas (e2e)', () => {
     expect(await questionCount(gameId)).toBe(3);
   });
 
-  it('dos borrados simultáneos con 4 preguntas dejan 3', async () => {
+  it('borrados simultáneos con 4 preguntas dejan 3', async () => {
     const { gameId, questionIds } = await gameWithQuestions(4);
+    // Directo contra el servicio, y con el pool de conexiones ya abierto: si no, la primera
+    // transacción termina antes de que las demás consigan conexión y nunca se superponen.
+    await Promise.all(
+      questionIds.map(() => testApp.prisma.$transaction((tx) => tx.$executeRaw`SELECT 1`)),
+    );
+    const questions = testApp.app.get(QuestionsService);
 
-    const responses = await Promise.all([
-      removeQuestion(gameId, questionIds[0]),
-      removeQuestion(gameId, questionIds[1]),
-    ]);
+    const results = await Promise.allSettled(
+      questionIds.map((questionId) => questions.remove(gameId, questionId)),
+    );
 
-    expect(responses.map(({ status }) => status).sort((a, b) => a - b)).toEqual([204, 409]);
+    expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(1);
     expect(await questionCount(gameId)).toBe(3);
   });
 
