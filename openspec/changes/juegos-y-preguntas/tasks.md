@@ -90,7 +90,7 @@
   - Con datos válidos, envía y vuelve a `/admin/juegos`.
   - Ante un 409, muestra el mensaje de duplicado.
 - [x] 7.3 TDD: tests del listado de administración en rojo, y `/admin/juegos` en verde, con el enlace desde `/admin`. Casos: muestra los juegos con editar y dar de baja, y la baja pide confirmación y saca el juego del listado.
-- [ ] 7.4 TDD: tests de la edición en rojo, y `/admin/juegos/[id]` en verde. Casos: carga los datos actuales, guarda los cambios y muestra el error del servidor.
+- [x] 7.4 TDD: tests de la edición en rojo, y `/admin/juegos/[id]` en verde. Casos: carga los datos actuales, guarda los cambios y muestra el error del servidor.
 - [ ] 7.5 TDD: tests del banco de preguntas en rojo, y la sección en la página de edición en verde. Casos:
   - Lista las preguntas con la correcta.
   - Agregar y editar una pregunta.
