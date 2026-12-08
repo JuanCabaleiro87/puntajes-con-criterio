@@ -40,7 +40,9 @@ describe('resolveRedirect', () => {
   it.each([
     ['/', noSession],
     ['/', user],
-  ])('el resto pasa (%s)', (path, session) => {
+    ['/juegos/5107682c-aed7-4480-9df6-c93a846d1546', noSession],
+    ['/juegos/5107682c-aed7-4480-9df6-c93a846d1546', user],
+  ])('el resto pasa, como el catálogo (%s)', (path, session) => {
     expect(resolveRedirect(path, session)).toBeNull();
   });
 });
