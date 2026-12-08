@@ -45,7 +45,7 @@
   - 409 si choca con otro juego.
   - 404 si el juego no existe o fue dado de baja.
   - 403 para `USER`.
-- [ ] 4.2 TDD: tests e2e de la baja en rojo, y `DELETE /api/admin/games/:id` en verde. Casos:
+- [x] 4.2 TDD: tests e2e de la baja en rojo, y `DELETE /api/admin/games/:id` en verde. Casos:
   - 204, el juego sigue en la base con `deletedAt` y desaparece del catálogo.
   - Una segunda baja da 404.
   - 403 para `USER`.
