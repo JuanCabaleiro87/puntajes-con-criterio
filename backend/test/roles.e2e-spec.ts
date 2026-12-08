@@ -20,7 +20,7 @@ describe('Roles (e2e)', () => {
   let testApp: TestApp;
 
   beforeAll(async () => {
-    testApp = await createTestApp([AdminOnlyController]);
+    testApp = await createTestApp({ controllers: [AdminOnlyController] });
   });
 
   afterAll(async () => {
