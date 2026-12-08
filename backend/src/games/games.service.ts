@@ -100,6 +100,17 @@ export class GamesService {
     return GameDto.from(game);
   }
 
+  /** Baja lógica: el juego queda en la base con la fecha de baja y desaparece de los listados. */
+  async remove(id: string): Promise<void> {
+    const { count } = isUUID(id)
+      ? await this.prisma.game.updateMany({
+          where: { id, ...ACTIVE },
+          data: { deletedAt: this.clock.now() },
+        })
+      : { count: 0 };
+    if (count === 0) throw new NotFoundException(GAME_NOT_FOUND);
+  }
+
   /** Un juego activo, o 404. Un id que no es uuid es, para quien pregunta, un juego que no existe. */
   private async findActive(id: string) {
     const game = isUUID(id)

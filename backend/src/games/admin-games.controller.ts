@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -7,6 +7,7 @@ import {
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -41,5 +42,13 @@ export class AdminGamesController {
   @ApiConflictResponse({ description: 'Ya existe un juego activo con ese nombre y año.' })
   update(@Param('id') id: string, @Body() body: GameDataDto): Promise<GameDto> {
     return this.games.update(id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Juego dado de baja; se conserva en la base.' })
+  @ApiNotFoundResponse({ description: 'El juego no existe o ya fue dado de baja.' })
+  remove(@Param('id') id: string): Promise<void> {
+    return this.games.remove(id);
   }
 }
