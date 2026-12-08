@@ -2,9 +2,9 @@
 
 ## 1. Base de datos y reloj
 
-- [ ] 1.1 Agregar al schema los modelos `Genre`, `Platform`, `Game` (con `normalizedName` y `deletedAt`) y `Question` (con `options` y `correctOption`), y crear la migración `juegos`. Agregarle a mano el índice único parcial sobre `(normalizedName, year) WHERE deletedAt IS NULL`, salvo que Prisma 7 lo exprese en el schema. Verificar que se aplica en `puntajes` y `puntajes_test` y que `prisma migrate diff` no muestra diferencias.
-- [ ] 1.2 TDD: tests unitarios de `isValidReleaseYear` (1969 y el año siguiente no valen; 1970, el año actual y los intermedios sí; los no enteros no valen) en rojo, y la función pura en verde.
-- [ ] 1.3 Crear el `ClockModule` global con `Clock` y `SystemClock`, y sumar al helper de vaciado de la base las tablas nuevas. Verificar que los e2e existentes siguen en verde.
+- [x] 1.1 Agregar al schema los modelos `Genre`, `Platform`, `Game` (con `normalizedName` y `deletedAt`) y `Question` (con `options` y `correctOption`), y crear la migración `juegos`. Agregarle a mano el índice único parcial sobre `(normalizedName, year) WHERE deletedAt IS NULL`, salvo que Prisma 7 lo exprese en el schema. Verificar que se aplica en `puntajes` y `puntajes_test` y que `prisma migrate diff` no muestra diferencias.
+- [x] 1.2 TDD: tests unitarios de `isValidReleaseYear` (1969 y el año siguiente no valen; 1970, el año actual y los intermedios sí; los no enteros no valen) en rojo, y la función pura en verde.
+- [x] 1.3 Crear el `ClockModule` global con `Clock` y `SystemClock`, y sumar al helper de vaciado de la base las tablas nuevas. Verificar que los e2e existentes siguen en verde.
 
 ## 2. Géneros, plataformas y alta de juegos (backend)
 
