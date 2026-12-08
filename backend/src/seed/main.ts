@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PasswordHasher } from '../auth/password-hasher.js';
 import { PrismaClient } from '../generated/prisma/client.js';
+import { seedCatalog } from './seed-catalog.js';
 import { seedUsers } from './seed-users.js';
 
 // Se ejecuta con `pnpm --filter backend db:seed`, que compila antes de correrlo.
@@ -21,6 +22,8 @@ async function seed(): Promise<void> {
   try {
     await seedUsers(prisma, new PasswordHasher(), process.env);
     logger.log('Listo: administrador y usuario común creados o ya existentes.');
+    await seedCatalog(prisma);
+    logger.log('Listo: géneros, plataformas y juegos de ejemplo cargados o ya existentes.');
   } finally {
     await prisma.$disconnect();
   }
