@@ -19,7 +19,7 @@
   - Menos de 3 preguntas.
   - Una pregunta con 3 opciones, con opciones repetidas sin distinguir mayúsculas, o sin `correctOption` válida.
   - En cada caso, verificar que no se creó nada.
-- [ ] 2.4 TDD: tests e2e de unicidad en rojo, y la traducción de `P2002` a 409 en verde. Casos: "DOOM" de 1993 contra "Doom" de 1993 da 409; un remake con otro año se crea; un nombre de un juego dado de baja se puede reusar (marcando `deletedAt` desde el test).
+- [x] 2.4 TDD: tests e2e de unicidad en rojo, y la traducción de `P2002` a 409 en verde. Casos: "DOOM" de 1993 contra "Doom" de 1993 da 409; un remake con otro año se crea; un nombre de un juego dado de baja se puede reusar (marcando `deletedAt` desde el test).
 
 ## 3. Catálogo público (backend)
 

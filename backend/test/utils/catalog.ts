@@ -45,3 +45,24 @@ export function validGamePayload(options: CatalogOptions, overrides: Record<stri
     ...overrides,
   };
 }
+
+/** Crea un juego activo directo en la base, sin pasar por la API. */
+export async function insertGame(
+  prisma: PrismaService,
+  options: CatalogOptions,
+  data: { name: string; year?: number; deletedAt?: Date },
+) {
+  return prisma.game.create({
+    data: {
+      name: data.name,
+      normalizedName: data.name.trim().toLowerCase(),
+      year: data.year ?? 2000,
+      description: faker.lorem.sentence(),
+      imageUrl: faker.image.url(),
+      deletedAt: data.deletedAt,
+      genres: { connect: [{ id: options.genreIds[0] }] },
+      platforms: { connect: [{ id: options.platformIds[0] }] },
+      questions: { create: [validQuestion(), validQuestion(), validQuestion()] },
+    },
+  });
+}
