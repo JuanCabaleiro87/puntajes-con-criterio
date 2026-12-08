@@ -1,6 +1,8 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  // Para el índice único parcial de los juegos (un juego dado de baja no bloquea su nombre).
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -21,4 +23,56 @@ model User {
   createdAt    DateTime @default(now())
 
   @@map("users")
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique @db.VarChar(40)
+  games Game[]
+
+  @@map("genres")
+}
+
+model Platform {
+  id    Int    @id @default(autoincrement())
+  name  String @unique @db.VarChar(40)
+  games Game[]
+
+  @@map("platforms")
+}
+
+model Game {
+  id             String     @id @default(uuid()) @db.Uuid
+  name           String     @db.VarChar(100)
+  /// El nombre sin espacios en los extremos y en minúsculas: sirve para ordenar y para la unicidad.
+  normalizedName String     @db.VarChar(100)
+  year           Int
+  description    String     @db.VarChar(300)
+  imageUrl       String     @db.VarChar(2048)
+  /// Baja lógica: un juego dado de baja no aparece en ningún listado.
+  deletedAt      DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  genres         Genre[]
+  platforms      Platform[]
+  questions      Question[]
+
+  @@unique([normalizedName, year], where: { deletedAt: null })
+  @@index([normalizedName])
+  @@map("games")
+}
+
+model Question {
+  id            String   @id @default(uuid()) @db.Uuid
+  gameId        String   @db.Uuid
+  game          Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  text          String   @db.VarChar(300)
+  /// Exactamente 4 opciones, en un orden fijo.
+  options       String[] @db.VarChar(150)
+  /// Índice (0 a 3) de la opción correcta dentro de `options`.
+  correctOption Int
+  createdAt     DateTime @default(now())
+
+  @@index([gameId])
+  @@map("questions")
 }

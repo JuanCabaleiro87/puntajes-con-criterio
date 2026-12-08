@@ -3,6 +3,7 @@ import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
+import { Clock, FixedClock } from '../../src/clock/clock.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 
 export interface TestApp {
@@ -11,12 +12,21 @@ export interface TestApp {
   server: Server;
 }
 
-/** Levanta la app completa como en main.ts, con controllers extra opcionales solo para el test. */
-export async function createTestApp(extraControllers: Type[] = []): Promise<TestApp> {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-    controllers: extraControllers,
-  }).compile();
+export interface TestAppOptions {
+  /** Controllers que solo existen en el test. */
+  controllers?: Type[];
+  /** Fecha fija para el reloj de la app. Sin ella, usa la hora real. */
+  now?: Date;
+}
+
+/** Levanta la app completa como en main.ts. */
+export async function createTestApp({
+  controllers = [],
+  now,
+}: TestAppOptions = {}): Promise<TestApp> {
+  const builder = Test.createTestingModule({ imports: [AppModule], controllers });
+  if (now) builder.overrideProvider(Clock).useValue(new FixedClock(now));
+  const moduleRef = await builder.compile();
 
   const app = moduleRef.createNestApplication<INestApplication<Server>>();
   configureApp(app);

@@ -27,14 +27,17 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 
 - RN-01: Solo los administradores crean y editan juegos.
 - RN-02: Un juego tiene los siguientes campos:
-  - **Nombre** (string).
-  - **Año** de lanzamiento: **número entero**, validado dentro de un rango razonable (por ejemplo, entre 1970 y el año actual).
+  - **Nombre** (string, hasta 100 caracteres). No puede haber dos juegos activos con el mismo nombre y año, sin distinguir mayúsculas (así se permiten remakes).
+  - **Año** de lanzamiento: **número entero** entre 1970 y el año actual.
   - **Descripción** breve, de máximo 300 caracteres (string).
-  - **Géneros**: uno o más, elegidos con un select a partir de un listado fijo guardado en una **tabla cargada por el seed** (RPG, Acción, Aventura, Deportes, etc.), que incluye la opción **Otro** por si falta el género. El listado concreto se define al implementar esa tarea.
+  - **Géneros**: uno o más, elegidos de un listado fijo guardado en una **tabla cargada por el seed**: Acción, Aventura, RPG, Estrategia, Simulación, Deportes, Carreras, Lucha, Plataformas, Shooter, Puzle, Terror, Mundo abierto, Roguelike, Ritmo, Party y **Otro**.
   - **Imagen**: URL de la imagen representativa del juego.
-  - **Plataformas**: una o más, elegidas con un select a partir de un listado fijo guardado en una **tabla cargada por el seed** (PC, PlayStation 4, Nintendo Switch 2, etc.), donde el juego está o estuvo disponible. Incluye la opción **Otra** por si falta la plataforma. El listado concreto se define al implementar esa tarea.
+  - **Plataformas**: una o más, donde el juego está o estuvo disponible, elegidas de un listado fijo guardado en una **tabla cargada por el seed**. Cada una es una opción propia: PC, Móvil (iOS y Android), Arcade, Atari 2600, NES, SNES, Nintendo 64, GameCube, Wii, Wii U, Nintendo Switch, Nintendo Switch 2, Game Boy, Game Boy Advance, Nintendo DS, Nintendo 3DS, PlayStation (1 a 5), PSP, PS Vita, Xbox, Xbox 360, Xbox One, Xbox Series X|S, Master System, Mega Drive, Saturn, Dreamcast y **Otra**.
+  - **Otro** y **Otra** son una opción más, sin texto aclaratorio. Cuando exista el ABM de géneros y plataformas (fase 2) se puede crear el valor que falte y reasignarlo.
   - Cada juego necesita **al menos un género y una plataforma**.
-- RN-03: Al crear un juego se cargan **al menos 3 preguntas**, cada una con 4 opciones y exactamente 1 correcta.
+- RN-03: Al crear un juego se cargan **al menos 3 preguntas**, cada una con 4 opciones y exactamente 1 correcta. Desde la edición del juego, el admin agrega, edita y borra preguntas, sin bajar nunca de 3.
+- La baja de un juego es **lógica**: deja de verse pero queda en la base, con su historial.
+- El listado y el detalle de juegos son **públicos** (no hace falta cuenta para verlos) y el listado es la página inicial, paginado de a 10, 20, 50 o 100 juegos.
 
 **Quiz previo a calificar**
 
@@ -78,6 +81,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Notificaciones por mail.
 - Edición de calificaciones ya publicadas.
 - Perfiles, filtros y búsqueda avanzada.
+- Al cargar un juego, avisar si ya hay juegos con un nombre parecido, para evitar duplicados.
 
 ## 5. Stack
 
@@ -123,7 +127,7 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 2. **Auth y roles:** registro, login, seed del admin, guardas por rol.
 3. **Juegos y preguntas:** ABM del admin, listado y detalle.
 4. **Quiz:** sorteo de preguntas, validación y cooldown de una semana.
-5. **Calificación y reseñas:** puntaje, reseña pendiente, promedio publicado.
+5. **Calificación y reseñas:** puntaje, reseña pendiente, promedio publicado. El listado de juegos pasa a ordenarse por promedio (los que no tienen calificaciones, al final); hasta entonces se ordena por nombre.
 6. **Moderación:** listado de reseñas pendientes y decisión del admin.
 7. **Anti review bombing:** detección, justificación y revisión.
 
@@ -142,8 +146,6 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 
 ## 8. Pendientes por definir
 
-- Listados concretos de géneros y de plataformas.
-- Cómo se maneja la opción Otro/Otra de géneros y plataformas (por ejemplo, un campo de texto que aclare cuál es, o crear el valor nuevo desde el ABM de la fase 2 y reasignar).
 - Si el administrador también tiene que pasar el quiz para calificar, y si sus calificaciones atípicas también se revisan.
 - Versiones exactas de las dependencias (instalar las vigentes al arrancar).
 - Hosting para la demo.

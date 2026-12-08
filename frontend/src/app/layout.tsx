@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import { QueryProvider } from '@/components/query-provider';
 import { SiteHeader } from '@/components/site-header';
+import { ToastProvider } from '@/components/toaster';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
@@ -17,8 +18,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="es" className={cn('font-sans', geist.variable)}>
       <body>
         <QueryProvider>
-          <SiteHeader />
-          {children}
+          <ToastProvider>
+            <SiteHeader />
+            {children}
+          </ToastProvider>
         </QueryProvider>
       </body>
     </html>
