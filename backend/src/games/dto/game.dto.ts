@@ -36,6 +36,9 @@ export class GameSummaryDto {
   })
   averageScore!: number | null;
 
+  @ApiProperty({ description: 'Cantidad de calificaciones publicadas.', example: 12 })
+  ratingCount!: number;
+
   static from(game: GameWithOptions): GameSummaryDto {
     return {
       id: game.id,
@@ -44,8 +47,8 @@ export class GameSummaryDto {
       imageUrl: game.imageUrl,
       genres: game.genres.map((genre) => GameOptionDto.from(genre)).sort(byName),
       platforms: game.platforms.map((platform) => GameOptionDto.from(platform)).sort(byName),
-      // Las calificaciones llegan en el cambio 5.
-      averageScore: null,
+      averageScore: game.averageScore,
+      ratingCount: game.ratingCount,
     };
   }
 }
