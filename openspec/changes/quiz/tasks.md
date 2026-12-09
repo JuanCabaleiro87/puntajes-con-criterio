@@ -66,7 +66,7 @@
   - `/juegos/<id>/quiz` sin sesión redirige a `/ingresar?next=/juegos/<id>/quiz`.
   - Con rol `USER` o `ADMIN` pasa.
   - `/juegos/<id>` sigue pasando sin sesión.
-- [ ] 4.2 TDD: tests del formulario de registro con MSW en rojo, y en verde que redirija con `safeNextPath`. Casos: con `?next=/juegos/<id>` vuelve ahí; con `?next=//ejemplo.com` va a la página inicial.
+- [x] 4.2 TDD: tests del formulario de registro con MSW en rojo, y en verde que redirija con `safeNextPath`. Casos: con `?next=/juegos/<id>` vuelve ahí; con `?next=//ejemplo.com` va a la página inicial.
 - [ ] 4.3 TDD: test del enlace de `/ingresar` a `/registro` (y del de vuelta), que conserva `next`, en rojo, y el componente cliente en verde. Verificar con `next build`.
 
 ## 5. Quiz en el frontend

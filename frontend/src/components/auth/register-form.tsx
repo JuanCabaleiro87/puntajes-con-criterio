@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { api } from '@/api/client';
 import {
@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { type RegisterInput, registerSchema } from '@/lib/auth/credentials';
+import { safeNextPath } from '@/lib/auth/redirect';
 import { SESSION_QUERY_KEY } from '@/lib/auth/use-session';
 import { CredentialFields } from './credential-fields';
 
@@ -24,9 +25,13 @@ async function createAccount(body: RegisterInput) {
   return data;
 }
 
-/** Formulario de registro: valida antes de enviar y muestra los errores de la API. */
+/**
+ * Formulario de registro: valida antes de enviar y muestra los errores de la API. Al crear la
+ * cuenta vuelve a la página de `next`, si es una ruta propia.
+ */
 export function RegisterForm() {
   const router = useRouter();
+  const next = safeNextPath(useSearchParams().get('next'));
   const queryClient = useQueryClient();
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -38,7 +43,7 @@ export function RegisterForm() {
     mutationFn: createAccount,
     onSuccess: (user) => {
       queryClient.setQueryData(SESSION_QUERY_KEY, user);
-      router.push('/');
+      router.push(next);
       router.refresh();
     },
     onError: (error) => {

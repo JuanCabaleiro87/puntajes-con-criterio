@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { RegisterForm } from '@/components/auth/register-form';
 
@@ -19,7 +20,10 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <RegisterForm />
+      {/* RegisterForm lee `?next=` de la URL, que solo se conoce al momento del request. */}
+      <Suspense>
+        <RegisterForm />
+      </Suspense>
     </AuthCard>
   );
 }
