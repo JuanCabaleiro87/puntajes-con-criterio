@@ -52,12 +52,7 @@ export class QuizService {
     if (state.status !== 'AVAILABLE') return this.toDto(state);
 
     await this.prisma.$transaction(async (tx) => {
-      if (state.changedAttempt) {
-        await tx.quizAttempt.update({
-          where: { id: state.changedAttempt.id },
-          data: { status: 'DISCARDED', finishedAt: now },
-        });
-      }
+      if (state.changedAttempt) await this.discard(tx, state.changedAttempt.id, now);
       const bank = await tx.question.findMany({
         where: { gameId },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -89,6 +84,11 @@ export class QuizService {
     await this.assertActiveGame(gameId);
     const now = this.clock.now();
     const state = resolveQuizState(await this.attemptsOf(userId, gameId), now);
+    if (state.status === 'AVAILABLE' && state.changedAttempt) {
+      // Cambiaron sus preguntas: se descarta sin penalidad y la respuesta no cuenta.
+      await this.discard(this.prisma, state.changedAttempt.id, now);
+      return { status: 'AVAILABLE', questionsChanged: true };
+    }
     if (state.status !== 'IN_PROGRESS') throw new ConflictException(NO_QUIZ_IN_PROGRESS);
 
     const { attempt } = state;
@@ -105,6 +105,18 @@ export class QuizService {
     });
     if (count === 0) throw new ConflictException(NOT_CURRENT_QUESTION);
     return this.state(userId, gameId);
+  }
+
+  /** Descarta sin penalidad un intento en curso cuyas preguntas cambiaron. */
+  private async discard(
+    client: Pick<Prisma.TransactionClient, 'quizAttempt'>,
+    attemptId: string,
+    now: Date,
+  ): Promise<void> {
+    await client.quizAttempt.updateMany({
+      where: { id: attemptId, status: 'IN_PROGRESS' },
+      data: { status: 'DISCARDED', finishedAt: now },
+    });
   }
 
   /** Cómo queda el intento después de una respuesta. */

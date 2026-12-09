@@ -49,7 +49,7 @@
   - Con `AdjustableClock`, 6 días y 23 horas después sigue `COOLDOWN` y `POST` no empieza un intento.
   - A los 7 días exactos está `AVAILABLE` y `POST` hace un sorteo nuevo.
   - El cooldown no afecta a otro juego ni a otro usuario.
-- [ ] 3.5 TDD: tests e2e de cambios en el banco de preguntas en rojo, y el descarte perezoso en verde. Casos:
+- [x] 3.5 TDD: tests e2e de cambios en el banco de preguntas en rojo, y el descarte perezoso en verde. Casos:
   - El admin borra una pregunta sorteada: el `GET` da `AVAILABLE` con `questionsChanged` sin escribir, y el `POST` descarta el intento y sortea de nuevo.
   - El admin edita la pregunta 1 ya respondida: la respuesta a la pregunta 2 no cuenta, devuelve 200 con `AVAILABLE` y `questionsChanged`, sin cooldown.
   - Una edición anterior al sorteo no afecta al quiz.
