@@ -71,7 +71,7 @@
 
 ## 5. Quiz en el frontend
 
-- [ ] 5.1 Crear los hooks `useQuizState`, `useStartQuiz` y `useAnswerQuiz` (las mutaciones escriben la cache de la query) y `formatRetryAt`, con fixtures de MSW para los 4 estados. Verificar con un test unitario de `formatRetryAt` y con `typecheck`.
+- [x] 5.1 Crear los hooks `useQuizState`, `useStartQuiz` y `useAnswerQuiz` (las mutaciones escriben la cache de la query) y `formatRetryAt`, con fixtures de MSW para los 4 estados. Verificar con un test unitario de `formatRetryAt` y con `typecheck`.
 - [ ] 5.2 TDD: tests de `QuizCallToAction` en el detalle del juego en rojo, y la sección en verde. Casos:
   - Sin sesión: enlace a `/ingresar?next=/juegos/<id>`.
   - `AVAILABLE`: enlace para responder el quiz.
