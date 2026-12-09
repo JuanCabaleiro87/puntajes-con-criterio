@@ -28,7 +28,9 @@ function captureRatings(status = 201) {
 }
 
 const scoreField = () => screen.getByRole('spinbutton', { name: 'Puntaje' });
-const slider = () => screen.getByRole('slider', { name: 'Puntaje' });
+// Base UI oculta el thumb hasta medir su posición, y jsdom no mide: por eso `hidden: true`,
+// y sin nombre, porque a un elemento oculto no se le calcula el nombre accesible. Es el único.
+const slider = () => screen.getByRole('slider', { hidden: true });
 
 describe('RatingForm', () => {
   it('arranca en 50, con su texto descriptivo', () => {
@@ -36,6 +38,7 @@ describe('RatingForm', () => {
 
     expect(scoreField()).toHaveValue(50);
     expect(slider()).toHaveAttribute('aria-valuenow', '50');
+    expect(slider()).toHaveAttribute('aria-label', 'Puntaje');
     expect(screen.getByText('Jugable')).toBeInTheDocument();
   });
 
