@@ -32,7 +32,7 @@
   - Empate de promedio, por nombre.
   - Un juego con promedio 80,6 va antes que uno con 80,4, aunque los dos redondeen distinto.
   - Revisar que los e2e del catálogo que suponían orden por nombre sigan en verde, porque sus juegos no tienen calificaciones.
-- [ ] 2.6 Correr `pnpm api:generate` y commitear `backend/openapi.json` y `frontend/src/api/schema.d.ts` tal como salen. Verificar con `pnpm typecheck`.
+- [x] 2.6 Correr `pnpm api:generate` y commitear `backend/openapi.json` y `frontend/src/api/schema.d.ts` tal como salen. Verificar con `pnpm typecheck`.
 
 ## 3. Frontend
 
