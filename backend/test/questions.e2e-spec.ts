@@ -153,6 +153,23 @@ describe('Banco de preguntas de un juego (e2e)', () => {
       expect(saved).toMatchObject(changes);
     });
 
+    it('cada edición sube la versión de la pregunta', async () => {
+      const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
+      const question = await firstQuestionOf(game.id);
+      const edit = () =>
+        request(testApp.server)
+          .put(`${questionsPath(game.id)}/${question.id}`)
+          .set('Cookie', adminCookie)
+          .send(validQuestion())
+          .expect(200);
+
+      await edit();
+      await edit();
+
+      const saved = await testApp.prisma.question.findUniqueOrThrow({ where: { id: question.id } });
+      expect(saved.version).toBe(question.version + 2);
+    });
+
     it('rechaza con 400 una edición inválida', async () => {
       const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
       const question = await firstQuestionOf(game.id);
