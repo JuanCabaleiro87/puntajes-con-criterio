@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
@@ -36,6 +37,7 @@ export class RatingsController {
   @ApiBadRequestResponse({ description: 'El puntaje no es un entero de 1 a 100.' })
   @ApiUnauthorizedResponse({ description: 'Sin sesión.' })
   @ApiForbiddenResponse({ description: 'El usuario no aprobó el quiz del juego.' })
+  @ApiConflictResponse({ description: 'El usuario ya calificó el juego.' })
   @ApiNotFoundResponse({ description: 'El juego no existe o fue dado de baja.' })
   rate(
     @CurrentUser() user: User,
