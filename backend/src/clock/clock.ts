@@ -27,10 +27,10 @@ export class AdjustableClock extends Clock {
   }
 
   now(): Date {
-    throw new Error(`Sin implementar: ${this.date.toISOString()}`);
+    return new Date(this.date);
   }
 
-  set(_date: Date): void {
-    throw new Error('Sin implementar');
+  set(date: Date): void {
+    this.date = new Date(date);
   }
 }
