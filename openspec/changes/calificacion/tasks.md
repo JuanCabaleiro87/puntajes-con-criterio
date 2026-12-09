@@ -15,7 +15,7 @@
   - Sin calificación, `rated: false`.
   - Con una calificación cargada en la base, el puntaje y la fecha.
   - Juego inexistente, dado de baja o con un id que no es UUID, 404.
-- [ ] 2.2 TDD: e2e en rojo de `POST /api/games/:gameId/rating`, y en verde el alta, con `hasPassed` exportado desde `QuizModule`. Casos:
+- [x] 2.2 TDD: e2e en rojo de `POST /api/games/:gameId/rating`, y en verde el alta, con `hasPassed` exportado desde `QuizModule`. Casos:
   - Con el quiz aprobado, 201 con el puntaje y la fecha del `Clock`; después el `GET` lo refleja. Lo mismo para un admin.
   - Puntajes 1 y 100 válidos; 0, 101, 50.5 y un texto, 400.
   - Sin quiz, con el quiz en curso o en cooldown, 403 sin registrar nada.

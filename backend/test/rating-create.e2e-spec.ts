@@ -149,4 +149,26 @@ describe('Calificar un juego (e2e)', () => {
 
     expect(await ratingsOf(game.id)).toBe(0);
   });
+
+  it('un segundo intento responde 409 y deja intacta la primera calificación', async () => {
+    const { cookie, game } = await readyToRate();
+    await request(testApp.server)
+      .post(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .send({ score: 85 })
+      .expect(201);
+
+    await request(testApp.server)
+      .post(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .send({ score: 40 })
+      .expect(409);
+
+    const mine = await request(testApp.server)
+      .get(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .expect(200);
+    expect(mine.body).toMatchObject({ rated: true, score: 85 });
+    expect(await ratingsOf(game.id)).toBe(1);
+  });
 });
