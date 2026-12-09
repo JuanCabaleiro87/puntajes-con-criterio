@@ -44,7 +44,7 @@
   - 400 con `option` fuera de 0 a 3 o una `position` inválida.
   - 409 sin quiz en curso.
   - 409 por doble envío de la misma posición, sin cambiar el estado.
-- [ ] 3.4 TDD: tests e2e del fallo y del cooldown en rojo, y la lógica en verde. Casos:
+- [x] 3.4 TDD: tests e2e del fallo y del cooldown en rojo, y la lógica en verde. Casos:
   - Una respuesta incorrecta en la pregunta 1 da `COOLDOWN` con `retryAt` igual al reloj más 7 días, sin la opción correcta.
   - Con `AdjustableClock`, 6 días y 23 horas después sigue `COOLDOWN` y `POST` no empieza un intento.
   - A los 7 días exactos está `AVAILABLE` y `POST` hace un sorteo nuevo.

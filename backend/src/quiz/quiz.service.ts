@@ -1,11 +1,7 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  NotImplementedException,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { Clock } from '../clock/clock.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Random } from '../random/random.js';
 import type { AnswerQuizDto } from './dto/answer-quiz.dto.js';
@@ -100,20 +96,27 @@ export class QuizService {
       throw new ConflictException(NOT_CURRENT_QUESTION);
     }
     const drawn = this.drawnAt(attempt, input.position);
-    if (!isCorrect(drawn.optionOrder, input.option, drawn.question.correctOption)) {
-      throw new NotImplementedException();
-    }
+    const correct = isCorrect(drawn.optionOrder, input.option, drawn.question.correctOption);
 
-    const isLast = input.position === QUIZ_LENGTH;
-    // La condición sobre la posición hace que, de dos envíos simultáneos, solo uno avance.
+    // La condición sobre la posición hace que, de dos envíos simultáneos, solo uno cuente.
     const { count } = await this.prisma.quizAttempt.updateMany({
       where: { id: attempt.id, status: 'IN_PROGRESS', currentPosition: input.position },
-      data: isLast
-        ? { status: 'PASSED', finishedAt: now }
-        : { currentPosition: input.position + 1 },
+      data: this.afterAnswer(correct, input.position, now),
     });
     if (count === 0) throw new ConflictException(NOT_CURRENT_QUESTION);
     return this.state(userId, gameId);
+  }
+
+  /** Cómo queda el intento después de una respuesta. */
+  private afterAnswer(
+    correct: boolean,
+    position: number,
+    now: Date,
+  ): Prisma.QuizAttemptUpdateManyMutationInput {
+    // Un error da el quiz por fallado de inmediato (RN-07); el cooldown sale de finishedAt.
+    if (!correct) return { status: 'FAILED', finishedAt: now };
+    if (position === QUIZ_LENGTH) return { status: 'PASSED', finishedAt: now };
+    return { currentPosition: position + 1 };
   }
 
   /** La pregunta sorteada en esa posición, que tiene que seguir existiendo. */
