@@ -8,6 +8,7 @@ import { RolesGuard } from './auth/roles.guard.js';
 import { ClockModule } from './clock/clock.module.js';
 import { RandomModule } from './random/random.module.js';
 import { GamesModule } from './games/games.module.js';
+import { QuizModule } from './quiz/quiz.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { HealthController } from './health/health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -24,6 +25,7 @@ const RATE_LIMIT_MAX_REQUESTS = 100;
     RandomModule,
     AuthModule,
     GamesModule,
+    QuizModule,
   ],
   controllers: [HealthController],
   // Los guards globales corren en este orden: límite de requests, sesión y rol.

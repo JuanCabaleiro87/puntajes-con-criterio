@@ -28,12 +28,13 @@
 
 ## 3. API del quiz (backend)
 
-- [ ] 3.1 TDD: tests e2e de acceso en rojo, y el módulo `quiz` con `GET` y `POST /api/games/:gameId/quiz` en verde. Casos:
+- [x] 3.1 TDD: tests e2e de acceso en rojo, y el módulo `quiz` con `GET /api/games/:gameId/quiz` en verde (el `POST` llega con el sorteo, en la 3.2). Casos:
   - 401 sin sesión.
   - 404 si el juego no existe, si el id no es un UUID o si el juego está dado de baja.
   - `AVAILABLE` para quien nunca lo intentó.
   - Un admin recibe lo mismo que un usuario.
-- [ ] 3.2 TDD: tests e2e de empezar y retomar en rojo, y el sorteo persistido en verde. Casos:
+- [ ] 3.2 TDD: tests e2e de empezar y retomar en rojo, y `POST /api/games/:gameId/quiz` con el sorteo persistido en verde. Casos:
+  - El `POST` responde 401 sin sesión y 404 con un juego inexistente o dado de baja.
   - Con `SequenceRandom`, `POST` devuelve la pregunta 1 de 3 esperada, con las opciones en el orden mezclado esperado.
   - Ni la respuesta ni el GET incluyen `correctOption` ni datos de las otras preguntas sorteadas.
   - Un segundo `POST` y el `GET` devuelven la misma pregunta con el mismo orden, sin crear otro intento.
