@@ -45,7 +45,7 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
 }
 
 /** La sección para calificar del detalle de un juego, según la sesión y el estado del quiz. */
-export function QuizCallToAction({ gameId }: { gameId: string }) {
+export function RatingSection({ gameId }: { gameId: string }) {
   const { data: user, isPending: sessionPending } = useSession();
   const quiz = useQuizState(gameId, Boolean(user));
 

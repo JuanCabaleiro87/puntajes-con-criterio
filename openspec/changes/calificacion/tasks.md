@@ -39,7 +39,7 @@
 - [x] 3.1 TDD: tests unitarios de `scoreLabel` en rojo, y la función en verde. Cubren los límites de cada tramo: 1, 30, 31, 50, 51, 65, 66, 80, 81, 90, 91, 95, 96 y 100.
 - [x] 3.2 TDD: tests en rojo de `AverageScore` con la cantidad ("72 / 100 · 3 calificaciones", "1 calificación" en singular, "Sin calificaciones todavía"), y el componente en verde. Pasarle `ratingCount` desde la tarjeta del catálogo y desde el detalle, y actualizar sus tests y fixtures.
 - [x] 3.3 Agregar el slider de shadcn/ui con su CLI, para el estilo `base-nova`. Si el CLI pide instalar dependencias, frenar y avisar. Crear los hooks `useMyRating` y `useRateGame` (`src/lib/rating/use-rating.ts`) y el fixture de MSW de la calificación propia. Verificar con `pnpm typecheck` y `lint`.
-- [ ] 3.4 TDD: tests en rojo de `RatingForm`, y el componente en verde. Casos:
+- [x] 3.4 TDD: tests en rojo de `RatingForm`, y el componente en verde. Casos:
   - Arranca en 50, con "Jugable" debajo.
   - Mover el slider o escribir el número actualiza el otro control y el texto.
   - Un valor como 120 muestra un error y deshabilita el envío.

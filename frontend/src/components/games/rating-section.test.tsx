@@ -13,7 +13,7 @@ import {
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { sessionHandler } from '@/test/session';
-import { QuizCallToAction } from './quiz-call-to-action';
+import { RatingSection } from './rating-section';
 
 const GAME_ID = '5107682c-aed7-4480-9df6-c93a846d1546';
 const GAME_PATH = `/juegos/${GAME_ID}`;
@@ -26,11 +26,11 @@ function withQuizState(state: QuizState) {
   );
 }
 
-describe('QuizCallToAction', () => {
+describe('RatingSection', () => {
   it('sin sesión invita a ingresar y volver al juego, sin pedir el quiz', async () => {
     const quizRequests = vi.fn();
     server.use(sessionHandler(null), http.get(QUIZ_URL, quizRequests));
-    renderWithProviders(<QuizCallToAction gameId={GAME_ID} />);
+    renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     const link = await screen.findByRole('link', { name: 'Iniciá sesión para calificar' });
 
@@ -43,7 +43,7 @@ describe('QuizCallToAction', () => {
     ['descartado por cambios en las preguntas', quizChanged()],
   ])('con el quiz %s ofrece responderlo', async (_, state) => {
     withQuizState(state);
-    renderWithProviders(<QuizCallToAction gameId={GAME_ID} />);
+    renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     const link = await screen.findByRole('link', { name: 'Responder el quiz' });
 
@@ -52,7 +52,7 @@ describe('QuizCallToAction', () => {
 
   it('con el quiz en curso ofrece seguirlo', async () => {
     withQuizState(quizInProgress(2));
-    renderWithProviders(<QuizCallToAction gameId={GAME_ID} />);
+    renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     const link = await screen.findByRole('link', { name: 'Seguir con el quiz' });
 
@@ -61,7 +61,7 @@ describe('QuizCallToAction', () => {
 
   it('con el quiz aprobado avisa que está en espera de calificación', async () => {
     withQuizState(passedQuiz());
-    renderWithProviders(<QuizCallToAction gameId={GAME_ID} />);
+    renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     expect(
       await screen.findByText('Quiz aprobado: en espera de calificación.'),
@@ -71,7 +71,7 @@ describe('QuizCallToAction', () => {
 
   it('en cooldown lo manda a jugar y le dice desde cuándo puede volver', async () => {
     withQuizState(quizInCooldown());
-    renderWithProviders(<QuizCallToAction gameId={GAME_ID} />);
+    renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     expect(
       await screen.findByText(new RegExp(`volvé el ${formatRetryAt(RETRY_AT)}`)),
