@@ -91,7 +91,7 @@
 ## 6. Documentación y cierre
 
 - [x] 6.1 Revisar que el brief refleja lo implementado. Actualizar CLAUDE.md con lo nuevo que cruza archivos: el `Random` inyectado, `createTestApp({ random, clock })` y la regla de no devolver nunca `correctOption` desde el quiz. Actualizar el README si cambió algún comando.
-- [ ] 6.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [x] 6.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Sin sesión, invita a iniciar sesión y después vuelve al juego.
   - Aprobar un quiz.
   - Fallar otro y ver el cooldown.
