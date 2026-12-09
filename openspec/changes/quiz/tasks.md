@@ -62,7 +62,7 @@
 
 ## 4. Destino de vuelta y protección de la página del quiz (frontend)
 
-- [ ] 4.1 TDD: tests de `resolveRedirect` en rojo, y la regla en verde. Sumar `/juegos/:id/quiz` al `matcher` del proxy. Casos:
+- [x] 4.1 TDD: tests de `resolveRedirect` en rojo, y la regla en verde. Sumar `/juegos/:id/quiz` al `matcher` del proxy. Casos:
   - `/juegos/<id>/quiz` sin sesión redirige a `/ingresar?next=/juegos/<id>/quiz`.
   - Con rol `USER` o `ADMIN` pasa.
   - `/juegos/<id>` sigue pasando sin sesión.
