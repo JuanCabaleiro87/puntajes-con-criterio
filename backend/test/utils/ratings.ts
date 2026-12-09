@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { QuizStatus, RatingStatus } from '../../src/generated/prisma/client.js';
+import { QUIZ_LENGTH } from '../../src/quiz/quiz-rules.js';
 import type { PrismaService } from '../../src/prisma/prisma.service.js';
 import type { TestApp } from './app.js';
 
@@ -22,7 +23,7 @@ export async function passQuiz(prisma: PrismaService, userId: string, gameId: st
       userId,
       gameId,
       status: QuizStatus.PASSED,
-      currentPosition: 3,
+      currentPosition: QUIZ_LENGTH,
       startedAt: finishedAt,
       finishedAt,
     },
