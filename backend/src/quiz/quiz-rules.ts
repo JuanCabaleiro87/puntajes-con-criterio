@@ -41,14 +41,18 @@ export function drawQuiz<T>(bank: readonly T[], random: Pick<Random, 'int'>): Dr
 
 /** Si la posición que eligió el usuario muestra la opción correcta. */
 export function isCorrect(
-  _optionOrder: readonly number[],
-  _chosen: number,
-  _correctOption: number,
+  optionOrder: readonly number[],
+  chosen: number,
+  correctOption: number,
 ): boolean {
-  throw new Error('Sin implementar');
+  // `at` con un índice negativo contaría desde el final: por eso se descarta antes.
+  return chosen >= 0 && optionOrder.at(chosen) === correctOption;
 }
 
+/** Cuánto dura el cooldown tras fallar: 7 días exactos, en milisegundos (RN-08). */
+export const QUIZ_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** Desde cuándo puede reintentar quien falló el quiz en `failedAt` (RN-08). */
-export function cooldownEndsAt(_failedAt: Date): Date {
-  throw new Error('Sin implementar');
+export function cooldownEndsAt(failedAt: Date): Date {
+  return new Date(failedAt.getTime() + QUIZ_COOLDOWN_MS);
 }
