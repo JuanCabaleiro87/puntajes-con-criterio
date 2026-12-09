@@ -212,6 +212,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{gameId}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuizController_state"];
+        put?: never;
+        post: operations["QuizController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{gameId}/quiz/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuizController_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -366,6 +398,39 @@ export interface components {
             correctOption: number;
             /** Format: uuid */
             id: string;
+        };
+        /** @enum {string} */
+        QuizStatus: "AVAILABLE" | "IN_PROGRESS" | "PASSED" | "COOLDOWN";
+        QuizQuestionDto: {
+            /**
+             * @description Posición de la pregunta en el quiz (1 a 3).
+             * @example 1
+             */
+            position: number;
+            /** @example 3 */
+            total: number;
+            /** @example ¿Cómo se llama el protagonista? */
+            text: string;
+            /** @description Las 4 opciones, en el orden mezclado del sorteo. */
+            options: string[];
+        };
+        QuizStateDto: {
+            status: components["schemas"]["QuizStatus"];
+            /** @description Solo en IN_PROGRESS: la pregunta que toca responder. */
+            question?: components["schemas"]["QuizQuestionDto"];
+            /**
+             * Format: date-time
+             * @description Solo en COOLDOWN: desde cuándo puede volver a intentarlo.
+             */
+            retryAt?: string;
+            /** @description Solo en AVAILABLE: se descartó un quiz en curso porque borraron o editaron sus preguntas. */
+            questionsChanged?: boolean;
+        };
+        AnswerQuizDto: {
+            /** @description Posición de la pregunta que se responde: evita que un doble envío cuente para la siguiente. */
+            position: number;
+            /** @description Índice de la opción elegida, en el orden en que se mostraron. */
+            option: number;
         };
     };
     responses: never;
@@ -1012,6 +1077,132 @@ export interface operations {
                 content?: never;
             };
             /** @description El juego quedaría con menos de 3 preguntas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado del quiz del usuario en el juego. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizStateDto"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El juego no existe o fue dado de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Empieza el quiz si está disponible, o devuelve el estado actual: la pregunta en curso, aprobado o en cooldown. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizStateDto"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El juego no existe o fue dado de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizController_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerQuizDto"];
+            };
+        };
+        responses: {
+            /** @description La siguiente pregunta, el quiz aprobado o el cooldown si la respuesta fue incorrecta. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizStateDto"];
+                };
+            };
+            /** @description Posición u opción inválidas. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El juego no existe o fue dado de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un quiz en curso, o esa no es la pregunta actual (por ejemplo, un doble envío). */
             409: {
                 headers: {
                     [name: string]: unknown;

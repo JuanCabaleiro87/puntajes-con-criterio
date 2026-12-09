@@ -58,7 +58,7 @@
 - [x] 3.6 TDD: tests de concurrencia en rojo, y en verde el manejo de P2002 al empezar y el update condicional al responder. Se llama al servicio directamente con el pool ya calentado, como en el cambio 3. Casos:
   - Dos `start` simultáneos dejan un solo intento en curso y devuelven la misma pregunta.
   - Dos respuestas simultáneas a la misma posición: una avanza y la otra recibe 409.
-- [ ] 3.7 Documentar los endpoints en Swagger (respuestas 200, 400, 401, 404 y 409) y correr `pnpm api:generate`, sin formatear el `schema.d.ts` a mano. Verificar que `git diff` muestra solo los endpoints nuevos.
+- [x] 3.7 Documentar los endpoints en Swagger (respuestas 200, 400, 401, 404 y 409) y correr `pnpm api:generate`, sin formatear el `schema.d.ts` a mano. Verificar que `git diff` muestra solo los endpoints nuevos.
 
 ## 4. Destino de vuelta y protección de la página del quiz (frontend)
 
