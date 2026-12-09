@@ -38,7 +38,7 @@
   - Con `SequenceRandom`, `POST` devuelve la pregunta 1 de 3 esperada, con las opciones en el orden mezclado esperado.
   - Ni la respuesta ni el GET incluyen `correctOption` ni datos de las otras preguntas sorteadas.
   - Un segundo `POST` y el `GET` devuelven la misma pregunta con el mismo orden, sin crear otro intento.
-- [ ] 3.3 TDD: tests e2e de `POST /api/games/:gameId/quiz/answers` en rojo, y la validación de respuestas en verde. Casos:
+- [x] 3.3 TDD: tests e2e de `POST /api/games/:gameId/quiz/answers` en rojo, y la validación de respuestas en verde. Casos:
   - Las 3 correctas recorren las preguntas 2 y 3 y terminan en `PASSED`.
   - Después de aprobar, un `POST /quiz` devuelve `PASSED` sin crear un intento.
   - 400 con `option` fuera de 0 a 3 o una `position` inválida.

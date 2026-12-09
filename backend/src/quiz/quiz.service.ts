@@ -1,13 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  NotImplementedException,
+} from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { Clock } from '../clock/clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Random } from '../random/random.js';
+import type { AnswerQuizDto } from './dto/answer-quiz.dto.js';
 import { QuizStateDto } from './dto/quiz-state.dto.js';
-import { drawQuiz, QUIZ_LENGTH } from './quiz-rules.js';
+import { drawQuiz, isCorrect, QUIZ_LENGTH } from './quiz-rules.js';
 import { type AttemptSnapshot, type QuizState, resolveQuizState } from './quiz-state.js';
 
 const GAME_NOT_FOUND = 'No existe ese juego.';
+const NO_QUIZ_IN_PROGRESS = 'No tenés un quiz en curso en este juego.';
+const NOT_CURRENT_QUESTION = 'Esa no es la pregunta que te toca responder.';
 
 /** Un intento con sus preguntas tal como están ahora (null si las borraron). */
 interface LoadedAttempt extends AttemptSnapshot {
@@ -80,6 +88,41 @@ export class QuizService {
     return this.state(userId, gameId);
   }
 
+  /** Valida la respuesta a la pregunta actual y avanza el quiz. */
+  async answer(userId: string, gameId: string, input: AnswerQuizDto): Promise<QuizStateDto> {
+    await this.assertActiveGame(gameId);
+    const now = this.clock.now();
+    const state = resolveQuizState(await this.attemptsOf(userId, gameId), now);
+    if (state.status !== 'IN_PROGRESS') throw new ConflictException(NO_QUIZ_IN_PROGRESS);
+
+    const { attempt } = state;
+    if (input.position !== attempt.currentPosition) {
+      throw new ConflictException(NOT_CURRENT_QUESTION);
+    }
+    const drawn = this.drawnAt(attempt, input.position);
+    if (!isCorrect(drawn.optionOrder, input.option, drawn.question.correctOption)) {
+      throw new NotImplementedException();
+    }
+
+    const isLast = input.position === QUIZ_LENGTH;
+    // La condición sobre la posición hace que, de dos envíos simultáneos, solo uno avance.
+    const { count } = await this.prisma.quizAttempt.updateMany({
+      where: { id: attempt.id, status: 'IN_PROGRESS', currentPosition: input.position },
+      data: isLast
+        ? { status: 'PASSED', finishedAt: now }
+        : { currentPosition: input.position + 1 },
+    });
+    if (count === 0) throw new ConflictException(NOT_CURRENT_QUESTION);
+    return this.state(userId, gameId);
+  }
+
+  /** La pregunta sorteada en esa posición, que tiene que seguir existiendo. */
+  private drawnAt(attempt: LoadedAttempt, position: number) {
+    const drawn = attempt.questions.find((question) => question.position === position);
+    if (!drawn?.question) throw new Error('El intento en curso no tiene esa pregunta.');
+    return { ...drawn, question: drawn.question };
+  }
+
   private async attemptsOf(userId: string, gameId: string): Promise<LoadedAttempt[]> {
     return this.prisma.quizAttempt.findMany({
       where: { userId, gameId },
@@ -113,8 +156,7 @@ export class QuizService {
 
   /** La pregunta actual con sus opciones en el orden del sorteo, sin la correcta. */
   private currentQuestion(attempt: LoadedAttempt) {
-    const drawn = attempt.questions.find(({ position }) => position === attempt.currentPosition);
-    if (!drawn?.question) throw new Error('El intento en curso no tiene su pregunta actual.');
+    const drawn = this.drawnAt(attempt, attempt.currentPosition);
     const { text, options } = drawn.question;
     return {
       position: drawn.position,
