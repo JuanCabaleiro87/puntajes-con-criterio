@@ -38,3 +38,17 @@ export function drawQuiz<T>(bank: readonly T[], random: Pick<Random, 'int'>): Dr
     .slice(0, QUIZ_LENGTH)
     .map((item) => ({ item, optionOrder: shuffledOptionOrder(random) }));
 }
+
+/** Si la posición que eligió el usuario muestra la opción correcta. */
+export function isCorrect(
+  _optionOrder: readonly number[],
+  _chosen: number,
+  _correctOption: number,
+): boolean {
+  throw new Error('Sin implementar');
+}
+
+/** Desde cuándo puede reintentar quien falló el quiz en `failedAt` (RN-08). */
+export function cooldownEndsAt(_failedAt: Date): Date {
+  throw new Error('Sin implementar');
+}
