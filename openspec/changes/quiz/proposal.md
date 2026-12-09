@@ -17,8 +17,7 @@ La idea central de la app es que solo califica quien demuestra que jugó el jueg
   - Recibe un mensaje con humor que lo manda a jugar el juego y le dice desde cuándo puede volver a intentarlo.
   - Si vuelve antes, ve el mismo aviso con la misma fecha.
 - **Cambios en el banco durante un quiz:**
-  - Si el admin borra una pregunta que forma parte de un quiz en curso, ese quiz se descarta sin penalidad y el siguiente intento hace un sorteo nuevo.
-  - Si la edita, la respuesta se valida contra la versión actual.
+  - Si el admin borra o edita una pregunta que forma parte de un quiz en curso (aunque ya esté respondida), ese quiz se descarta sin penalidad. Se detecta al traer la siguiente pregunta, se le avisa al usuario con humor y el siguiente intento hace un sorteo nuevo. Las preguntas pasan a tener un número de versión para detectar las ediciones.
 - **Juego dado de baja:** el quiz de ese juego deja de estar disponible (404).
 - **El admin pasa el quiz igual que cualquier usuario:** no tiene atajos.
 - **Frontend:**

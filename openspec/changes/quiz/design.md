@@ -46,6 +46,9 @@ La motivación está en proposal.md y el comportamiento en `specs/quiz-previo/sp
 - `attemptId` y `position`, que juntos forman la clave.
 - `questionId?`, con la FK en `onDelete: SetNull`.
 - `optionOrder Int[]`: la permutación de las 4 opciones.
+- `questionVersion Int`: la versión de la pregunta al momento del sorteo.
+
+**`Question`** suma `version Int @default(1)`. La edición de una pregunta (cambio 3) pasa a incrementarlo (`version: { increment: 1 }`).
 
 Las decisiones del modelo:
 
@@ -53,6 +56,7 @@ Las decisiones del modelo:
   - Si un admin borra una pregunta, el intento sigue existiendo con un hueco detectable (`questionId` nulo).
   - Los intentos `PASSED` y `FAILED` conservan su resultado (lo pide la spec).
   - El borrado de preguntas del cambio 3 no necesita conocer el quiz.
+- **Por qué un número de versión y no `updatedAt`:** el intento se fecha con el `Clock` inyectado y `@updatedAt` usa la hora real. En los tests con `FixedClock` en el pasado, cualquier pregunta parecería editada después de empezar. Comparar `question.version` con la `questionVersion` guardada no depende de ningún reloj.
 - **Por qué `DISCARDED` y no borrar el intento:** queda el historial, y el estado se deriva igual ignorando los descartados.
 - **Fechas:** `startedAt` y `finishedAt` se escriben con el `Clock`, no con `@default(now())`. Si no, el cooldown no se puede testear con `FixedClock`.
 - **Índices:**
@@ -61,6 +65,8 @@ Las decisiones del modelo:
 
 **Alternativa descartada:** guardar los 3 ids sorteados en un array del intento. No hay FK, y para detectar una pregunta borrada habría que consultar las preguntas aparte.
 
+Una pregunta sorteada **cambió** si fue borrada (`questionId` nulo) o si su `version` actual es distinta de la `questionVersion` guardada.
+
 ### 2. Reglas puras en `quiz-rules.ts`
 
 - **Constantes:** `QUIZ_LENGTH = 3` y `QUIZ_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000`.
@@ -68,11 +74,11 @@ Las decisiones del modelo:
 - **`drawQuiz(questionIds, random)`** devuelve 3 ids distintos, cada uno con una permutación de `[0,1,2,3]`. Usa Fisher-Yates para elegir las preguntas y para mezclar las opciones.
 - **`cooldownEndsAt(failedAt)`** y **`resolveQuizState(attempts, now)`**:
   - Si hay un `PASSED`, el estado es `PASSED`.
-  - Si no, y hay un `IN_PROGRESS` sin huecos, es `IN_PROGRESS`.
+  - Si no, y hay un `IN_PROGRESS` sin preguntas cambiadas, es `IN_PROGRESS`.
+  - Si no, y hay un `IN_PROGRESS` con alguna pregunta cambiada, es `AVAILABLE` con `questionsChanged`.
   - Si no, y el último `FAILED` tiene `finishedAt + 7 días > now`, es `COOLDOWN`.
   - En cualquier otro caso es `AVAILABLE`.
-- **`isCorrect(optionOrder, chosen, correctOption)`** es `optionOrder[chosen] === correctOption`. El índice que manda el cliente es la posición que vio, y la permutación guardada la traduce a la opción original.
-  - Como se compara contra el `correctOption` actual, una pregunta editada se valida contra su versión nueva, como pide la spec.
+- **`isCorrect(optionOrder, chosen, correctOption)`** es `optionOrder[chosen] === correctOption`. El índice que manda el cliente es la posición que vio, y la permutación guardada la traduce a la opción original. Como antes se descartan los quiz con preguntas cambiadas, siempre se compara contra la versión que el usuario vio.
 
 ### 3. Generador aleatorio inyectable
 
@@ -83,15 +89,15 @@ Las decisiones del modelo:
 - **El reloj en los e2e del cooldown:** el test tiene que fallar el quiz y después "volver" 7 días más tarde dentro de la misma app. `FixedClock` queda detenido, así que se agrega `createTestApp({ clock })`, que acepta un reloj que el test adelanta (por ejemplo `AdjustableClock`, con `set(date)`).
 - **Alternativa descartada:** pasar una semilla a un PRNG propio. Es más código y no aporta nada frente a una secuencia fija.
 
-### 4. Descarte perezoso cuando falta una pregunta
+### 4. Descarte perezoso cuando cambian las preguntas
 
-No se toca el borrado de preguntas. Al leer el intento en curso, si alguna de sus preguntas tiene `questionId` nulo, hay un hueco:
+No se agrega nada al borrado ni a la edición de preguntas (salvo incrementar `version`). Cada vez que se lee el intento en curso se comprueba si alguna de sus 3 preguntas cambió:
 
-- **`GET`:** informa `AVAILABLE` sin escribir. La spec pide que el GET no modifique nada.
-- **`POST /quiz`:** marca el intento como `DISCARDED` y sortea uno nuevo en la misma transacción.
-- **`POST /quiz/answers`:** marca el intento como `DISCARDED` y responde 409.
+- **`GET`:** informa `AVAILABLE` con `questionsChanged: true`, sin escribir. La spec pide que el GET no modifique nada.
+- **`POST /quiz`:** marca el intento como `DISCARDED` y sortea uno nuevo en la misma transacción. Quien llega acá ya vio el aviso.
+- **`POST /quiz/answers`:** marca el intento como `DISCARDED`, ignora la respuesta y devuelve 200 con `AVAILABLE` y `questionsChanged: true`. No es un error: es un estado que el frontend muestra con su mensaje.
 
-**Alternativa descartada:** descartar los intentos dentro de la transacción de borrado de la pregunta. Acopla la administración al quiz y agrega una escritura a una operación que ya tiene un lock. La versión perezosa da el mismo resultado observable.
+**Alternativa descartada:** descartar los intentos dentro de las transacciones de borrado y edición de preguntas. Acopla la administración al quiz, y el usuario igual se entera recién al pedir la siguiente pregunta. La versión perezosa da el mismo resultado observable.
 
 ### 5. Concurrencia
 
@@ -116,6 +122,7 @@ Los endpoints exigen sesión (sin `@Public()`) y no llevan `@Roles`: el admin pa
 - `status`: `AVAILABLE`, `IN_PROGRESS`, `PASSED` o `COOLDOWN`.
 - `question?`: `{ position, total, text, options }`, solo en `IN_PROGRESS`.
 - `retryAt?`: una fecha ISO, solo en `COOLDOWN`.
+- `questionsChanged?`: `true` solo en `AVAILABLE`, cuando se descartó un quiz en curso porque cambiaron sus preguntas.
 
 Las decisiones del contrato:
 
@@ -141,12 +148,15 @@ Las decisiones del contrato:
 - **`?next=` en el registro:**
   - El enlace de `/ingresar` a `/registro` (y el de vuelta) pasa a ser un pequeño componente cliente que conserva `next` con `useSearchParams`.
   - `RegisterForm` redirige con `safeNextPath`, igual que el ingreso.
-- **Mensajes con humor:** por ejemplo, "Andá a terminar el juego y volvé el {fecha}".
+- **Mensajes con humor:**
+  - Cooldown: por ejemplo, "Andá a terminar el juego y volvé el {fecha}".
+  - Preguntas cambiadas: "El juego fue editado mientras respondías el quiz: vas a tener que reiniciarlo, pero como ya lo jugaste no va a ser un problema, ¿no?".
+  - Aprobado: "Quiz aprobado: en espera de calificación", hasta que el cambio 5 agregue la calificación.
 
 ## Risks / Trade-offs
 
 - **[Índice único parcial sobre un enum]** Puede que la preview feature `partialIndexes` no acepte un filtro por enum. → Si no lo acepta, se escribe el índice en SQL dentro de la migración y se documenta en el schema.
-- **[Pregunta editada a mitad del quiz]** El usuario pudo leer la versión vieja y se lo evalúa con la nueva. → Lo decidió el usuario, queda en la spec y en el brief. Es un caso raro (requiere que el admin edite justo esa pregunta).
+- **[Ediciones sin cambios reales]** Guardar una pregunta sin cambiar nada también sube la versión y descarta los quiz en curso que la incluyen. → Es inofensivo (no hay penalidad) y evita comparar contenidos.
 - **[Zona horaria en los tests del frontend]** La fecha formateada depende de la zona del entorno. → Los tests usan el mismo helper para el texto esperado, o fijan `TZ` en la config de Vitest.
 - **[Banco de exactamente 3 preguntas]** El "sorteo" siempre elige las mismas 3; solo cambia el orden. → Es coherente con RN-03 y RN-04; no requiere nada extra.
 

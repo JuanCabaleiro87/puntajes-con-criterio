@@ -51,7 +51,8 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Las 4 opciones de cada pregunta se muestran en un **orden mezclado** en cada sorteo.
 - Un quiz aprobado **no vence**: si el usuario sale sin calificar, puede volver después y calificar sin responder de nuevo.
 - El quiz exige sesión. Sin sesión, el detalle del juego invita a iniciarla, y después de iniciar sesión desde ahí el usuario vuelve a la página de ese juego.
-- Si el admin borra una pregunta que forma parte de un quiz **en curso**, ese quiz se descarta sin penalidad y el usuario empieza con un sorteo nuevo. Si la edita, la respuesta se valida contra la versión actual.
+- Si el admin **borra o edita** una pregunta que forma parte de un quiz **en curso** (aunque el usuario ya la haya respondido), ese quiz se descarta sin penalidad: se comprueba al traer la siguiente pregunta, se le avisa al usuario con humor que el juego se editó mientras respondía, y empieza con un sorteo nuevo sin esperar.
+- Con el quiz aprobado y mientras no exista la calificación (cambio 5), el detalle del juego lo muestra como "en espera de calificación".
 - Si el juego se da de baja con un quiz en curso, el quiz deja de estar disponible, igual que el juego.
 
 **Calificación y reseñas**

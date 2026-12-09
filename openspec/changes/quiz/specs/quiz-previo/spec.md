@@ -24,7 +24,7 @@ Los endpoints del quiz (`/api/games/:gameId/quiz`) SHALL exigir sesión. Un admi
 
 `GET /api/games/:gameId/quiz` SHALL devolver el estado del quiz del usuario en ese juego, sin modificar nada. Los estados son:
 
-- `AVAILABLE`: puede empezar.
+- `AVAILABLE`: puede empezar. Si se acaba de descartar un quiz en curso porque cambiaron sus preguntas, incluye la marca `questionsChanged`.
 - `IN_PROGRESS`: incluye la pregunta actual.
 - `PASSED`: aprobado.
 - `COOLDOWN`: incluye la fecha y hora desde la que puede reintentar.
@@ -87,7 +87,7 @@ Ninguna respuesta del quiz SHALL incluir cuál es la opción correcta ni datos d
 
 ### Requirement: Responder la pregunta actual
 
-`POST /api/games/:gameId/quiz/answers` SHALL recibir la posición de la pregunta y el índice (0 a 3) de la opción elegida, en el orden en que se mostraron. La respuesta se valida contra la versión actual de la pregunta.
+`POST /api/games/:gameId/quiz/answers` SHALL recibir la posición de la pregunta y el índice (0 a 3) de la opción elegida, en el orden en que se mostraron.
 
 - Si es correcta y no era la última, devuelve la siguiente pregunta.
 - Si era la tercera correcta, el estado pasa a `PASSED`.
@@ -101,11 +101,6 @@ Ninguna respuesta del quiz SHALL incluir cuál es la opción correcta ni datos d
 
 - **WHEN** un usuario responde bien la pregunta 3
 - **THEN** el estado pasa a `PASSED`
-
-#### Scenario: Pregunta editada durante el quiz
-
-- **WHEN** un admin cambia la opción correcta de la pregunta actual y después el usuario elige la opción que antes era correcta
-- **THEN** la respuesta cuenta como incorrecta
 
 #### Scenario: Datos inválidos
 
@@ -175,23 +170,35 @@ Un quiz aprobado SHALL quedar registrado sin vencimiento. El usuario MUST poder 
 - **WHEN** un usuario aprobó el quiz y pide el estado 30 días después
 - **THEN** el estado sigue siendo `PASSED`
 
-### Requirement: Pregunta borrada durante un quiz en curso
+### Requirement: Preguntas cambiadas durante un quiz en curso
 
-Si una de las preguntas sorteadas de un quiz en curso deja de existir, ese quiz SHALL descartarse sin penalidad. El estado pasa a `AVAILABLE` y el siguiente intento hace un sorteo nuevo. Los quiz ya aprobados o fallados MUST conservar su resultado aunque se borren sus preguntas.
+Si una pregunta sorteada de un quiz en curso fue borrada o editada después de empezar el quiz, ese quiz SHALL descartarse sin penalidad. Cuenta cualquiera de las 3, también una ya respondida.
+
+- Se comprueba cada vez que se trae el quiz o se responde.
+- El estado pasa a `AVAILABLE` con la marca `questionsChanged`.
+- La respuesta enviada en ese momento MUST NOT contar.
+- El siguiente intento hace un sorteo nuevo.
+
+Los quiz aprobados o fallados MUST conservar su resultado.
 
 #### Scenario: El admin borra una pregunta sorteada
 
-- **WHEN** un admin borra una de las preguntas sorteadas del quiz en curso de un usuario
-- **THEN** el estado de ese usuario pasa a `AVAILABLE`, sin cooldown, y al empezar recibe un sorteo nuevo
+- **WHEN** un admin borra una de las preguntas sorteadas del quiz en curso de un usuario, y el usuario pide el estado
+- **THEN** el estado es `AVAILABLE` con `questionsChanged`, sin cooldown, y al empezar recibe un sorteo nuevo
 
-#### Scenario: Responder una pregunta borrada
+#### Scenario: El admin edita una pregunta ya respondida
 
-- **WHEN** un usuario responde la pregunta actual después de que la borraran
-- **THEN** la respuesta es 409 y el estado pasa a `AVAILABLE`
+- **WHEN** un usuario respondió bien la pregunta 1, un admin edita esa pregunta y el usuario responde la pregunta 2
+- **THEN** la respuesta no cuenta, y el estado es `AVAILABLE` con `questionsChanged`, sin cooldown
 
-#### Scenario: Aprobado con una pregunta borrada después
+#### Scenario: Edición anterior al quiz
 
-- **WHEN** un admin borra una pregunta de un quiz que el usuario ya aprobó
+- **WHEN** un admin edita una pregunta antes de que el usuario empiece el quiz, y esa pregunta sale sorteada
+- **THEN** el quiz sigue normalmente
+
+#### Scenario: Aprobado con una pregunta cambiada después
+
+- **WHEN** un admin borra o edita una pregunta de un quiz que el usuario ya aprobó
 - **THEN** el estado sigue siendo `PASSED`
 
 ### Requirement: Juego inexistente o dado de baja
@@ -210,13 +217,18 @@ La página de detalle de un juego SHALL mostrar una sección para calificar, que
 - Sin sesión, invita a iniciar sesión con un enlace que vuelve a ese juego.
 - `AVAILABLE`: ofrece responder el quiz.
 - `IN_PROGRESS`: ofrece seguirlo.
-- `PASSED`: avisa que ya puede calificar.
+- `PASSED`: indica que el quiz está aprobado y en espera de la calificación.
 - `COOLDOWN`: muestra un mensaje con humor que lo manda a jugar el juego, con la fecha desde la que puede reintentar.
 
 #### Scenario: Sin sesión
 
 - **WHEN** alguien sin sesión abre el detalle de un juego y elige iniciar sesión para calificar
 - **THEN** va a `/ingresar` y, al iniciar sesión, vuelve al detalle de ese juego
+
+#### Scenario: Quiz aprobado
+
+- **WHEN** un usuario con el quiz aprobado abre el detalle del juego
+- **THEN** ve que el quiz está aprobado y en espera de la calificación
 
 #### Scenario: En cooldown
 
@@ -230,16 +242,22 @@ El frontend SHALL tener una página por juego para responder el quiz.
 - Antes de empezar, explica las reglas: 3 preguntas, y un error lo bloquea 7 días.
 - Muestra una pregunta por vez, con su posición (por ejemplo "Pregunta 2 de 3") y sus 4 opciones para elegir una.
 - Al terminar, muestra el resultado: aprobado, o el mensaje con humor y la fecha del cooldown.
+- Si el quiz se descartó porque cambiaron sus preguntas, avisa con humor que el juego se editó mientras respondía y ofrece reiniciarlo.
 
 #### Scenario: Recorrer el quiz
 
 - **WHEN** un usuario empieza el quiz y responde bien las 3 preguntas
-- **THEN** ve cada pregunta de a una y al final un mensaje de que ya puede calificar
+- **THEN** ve cada pregunta de a una y al final un mensaje de que aprobó y queda en espera de la calificación
 
 #### Scenario: Fallar
 
 - **WHEN** un usuario responde mal una pregunta
 - **THEN** ve el mensaje con humor y la fecha desde la que puede reintentar, sin la respuesta correcta
+
+#### Scenario: Preguntas cambiadas a mitad del quiz
+
+- **WHEN** un usuario responde y el estado vuelve como `AVAILABLE` con `questionsChanged`
+- **THEN** ve un aviso del estilo de "El juego fue editado mientras respondías el quiz: vas a tener que reiniciarlo, pero como ya lo jugaste no va a ser un problema, ¿no?", con un botón para empezar de nuevo
 
 #### Scenario: Recargar a mitad del quiz
 

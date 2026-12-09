@@ -3,12 +3,13 @@
 ## 1. Base de datos, azar y reloj de tests
 
 - [ ] 1.1 Crear el modelo y su migración:
-  - Agregar al schema el enum `QuizStatus` y los modelos `QuizAttempt` y `QuizAttemptQuestion` (`questionId` opcional con `onDelete: SetNull`, y `optionOrder Int[]`).
+  - Agregar al schema el enum `QuizStatus` y los modelos `QuizAttempt` y `QuizAttemptQuestion` (`questionId` opcional con `onDelete: SetNull`, `optionOrder Int[]` y `questionVersion Int`), y `version Int @default(1)` en `Question`.
   - Crear la migración `quiz`, con el índice único parcial `(userId, gameId) WHERE status = 'IN_PROGRESS'`. Si `partialIndexes` no acepta el enum, escribirlo en SQL a mano y dejarlo comentado en el schema.
   - Sumar las tablas nuevas al helper de vaciado de la base.
   - Verificar que se aplica en `puntajes` y `puntajes_test`, que `prisma migrate diff` no muestra diferencias y que los e2e existentes siguen en verde.
-- [ ] 1.2 TDD: tests unitarios de `SequenceRandom` (devuelve la secuencia y falla si un valor no entra en el rango) en rojo. Después, en verde, el `RandomModule` global con `Random`, `CryptoRandom` (sobre `crypto.randomInt`) y `SequenceRandom`.
-- [ ] 1.3 Extender `createTestApp` con `random` y con `clock`, y agregar `AdjustableClock` (con `set(date)`) al lado de `FixedClock`. Verificar con un test unitario de `AdjustableClock` y con los e2e existentes en verde.
+- [ ] 1.2 TDD: un test e2e en rojo para que editar una pregunta desde la administración incremente su `version`, y el `increment` en `QuestionsService.update` en verde.
+- [ ] 1.3 TDD: tests unitarios de `SequenceRandom` (devuelve la secuencia y falla si un valor no entra en el rango) en rojo. Después, en verde, el `RandomModule` global con `Random`, `CryptoRandom` (sobre `crypto.randomInt`) y `SequenceRandom`.
+- [ ] 1.4 Extender `createTestApp` con `random` y con `clock`, y agregar `AdjustableClock` (con `set(date)`) al lado de `FixedClock`. Verificar con un test unitario de `AdjustableClock` y con los e2e existentes en verde.
 
 ## 2. Reglas puras del quiz
 
@@ -20,7 +21,8 @@
 - [ ] 2.3 TDD: tests unitarios de `resolveQuizState` en rojo, y la función en verde. Casos:
   - Sin intentos, `AVAILABLE`.
   - Un `PASSED` gana sobre cualquier otro intento, incluso 30 días después.
-  - Un `IN_PROGRESS` completo da `IN_PROGRESS`; con un hueco (`questionId` nulo) da `AVAILABLE`.
+  - Un `IN_PROGRESS` sin cambios da `IN_PROGRESS`.
+  - Con una pregunta borrada (`questionId` nulo) o con otra `version`, da `AVAILABLE` con `questionsChanged`.
   - Un `FAILED` 6 días y 23 horas antes da `COOLDOWN` con su `retryAt`; exactamente 7 días antes da `AVAILABLE`.
   - Los `DISCARDED` se ignoran.
 
@@ -47,10 +49,10 @@
   - A los 7 días exactos está `AVAILABLE` y `POST` hace un sorteo nuevo.
   - El cooldown no afecta a otro juego ni a otro usuario.
 - [ ] 3.5 TDD: tests e2e de cambios en el banco de preguntas en rojo, y el descarte perezoso en verde. Casos:
-  - El admin borra una pregunta sorteada: el `GET` da `AVAILABLE` sin escribir, y el `POST` descarta el intento y sortea de nuevo.
-  - Responder una pregunta borrada da 409 y deja el estado en `AVAILABLE`.
-  - El admin cambia la opción correcta de la pregunta actual: la opción que antes era correcta cuenta como incorrecta.
-  - Borrar una pregunta de un quiz ya aprobado no cambia el `PASSED`.
+  - El admin borra una pregunta sorteada: el `GET` da `AVAILABLE` con `questionsChanged` sin escribir, y el `POST` descarta el intento y sortea de nuevo.
+  - El admin edita la pregunta 1 ya respondida: la respuesta a la pregunta 2 no cuenta, devuelve 200 con `AVAILABLE` y `questionsChanged`, sin cooldown.
+  - Una edición anterior al sorteo no afecta al quiz.
+  - Borrar o editar una pregunta de un quiz ya aprobado no cambia el `PASSED`.
   - Dar de baja el juego con un quiz en curso hace que responder dé 404.
 - [ ] 3.6 TDD: tests de concurrencia en rojo, y en verde el manejo de P2002 al empezar y el update condicional al responder. Se llama al servicio directamente con el pool ya calentado, como en el cambio 3. Casos:
   - Dos `start` simultáneos dejan un solo intento en curso y devuelven la misma pregunta.
@@ -73,15 +75,16 @@
   - Sin sesión: enlace a `/ingresar?next=/juegos/<id>`.
   - `AVAILABLE`: enlace para responder el quiz.
   - `IN_PROGRESS`: enlace para seguirlo.
-  - `PASSED`: aviso de que ya puede calificar.
+  - `PASSED`: "Quiz aprobado: en espera de calificación".
   - `COOLDOWN`: mensaje con humor y la fecha.
 - [ ] 5.3 TDD: tests de la página del quiz en rojo, y la página `/juegos/[id]/quiz` en verde. Casos:
   - `AVAILABLE` muestra las reglas y el botón para empezar.
-  - Responder bien las 3 preguntas muestra "Pregunta 1 de 3" a "3 de 3" y el aviso de aprobado.
+  - Responder bien las 3 preguntas muestra "Pregunta 1 de 3" a "3 de 3" y el aviso de aprobado, en espera de calificación.
+  - Si la respuesta vuelve con `questionsChanged`, aparece el aviso de que el juego se editó y el botón para empezar de nuevo.
   - Una respuesta incorrecta muestra el mensaje con humor y la fecha, sin la respuesta correcta.
   - Al recargar en `IN_PROGRESS` aparece la pregunta actual.
   - Un 404 muestra "no encontrado".
-  - Un 409 (doble envío o pregunta borrada) recarga el estado con un aviso.
+  - Un 409 (doble envío) recarga el estado con un aviso.
   - Verificar con `next build`.
 
 ## 6. Documentación y cierre
@@ -92,7 +95,7 @@
   - Aprobar un quiz.
   - Fallar otro y ver el cooldown.
   - Recargar a mitad del quiz.
-  - Como admin, borrar una pregunta durante un quiz en curso.
+  - Como admin, editar una pregunta durante un quiz en curso.
 
 ## Workflow follow-up
 
