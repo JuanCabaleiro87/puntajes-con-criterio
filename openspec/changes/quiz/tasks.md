@@ -13,7 +13,7 @@
 
 ## 2. Reglas puras del quiz
 
-- [ ] 2.1 TDD: tests unitarios de `drawQuiz` en rojo, y la función con Fisher-Yates en verde. Casos:
+- [x] 2.1 TDD: tests unitarios de `drawQuiz` en rojo, y la función con Fisher-Yates en verde. Casos:
   - Con 5 preguntas y una secuencia fija, devuelve las 3 esperadas, distintas, con sus permutaciones de `[0,1,2,3]`.
   - Con exactamente 3 preguntas, salen las 3.
   - Con menos de 3, tira un error.
