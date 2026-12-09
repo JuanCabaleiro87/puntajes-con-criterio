@@ -65,7 +65,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - El puntaje se elige con un slider o escribiéndolo a mano. Debajo se muestra un texto que describe el valor elegido: 1 a 30 _Injugable_, 31 a 50 _Jugable_, 51 a 65 _Cumple_, 66 a 80 _Bastante bien_, 81 a 90 _¡Juegazo!_, 91 a 95 _Memorable_ y 96 a 100 _Revolucionó la industria_. El slider arranca en 50.
 - Como la calificación no se puede editar, antes de enviarla se pide confirmación.
 - Después de calificar, el detalle del juego muestra el puntaje propio con su texto (por ejemplo "le diste 85 · ¡Juegazo!") y un botón para volver al listado. Cuando exista la reseña, invita a escribirla.
-- El promedio público es un entero redondeado y se muestra con la cantidad de calificaciones publicadas, aunque sean menos de 5. Sin calificaciones dice "Sin calificaciones". El texto descriptivo no se usa para el promedio.
+- El promedio público es un entero redondeado y se muestra con la cantidad de calificaciones publicadas, aunque sean menos de 5. Sin calificaciones dice "Sin calificaciones todavía". El texto descriptivo no se usa para el promedio.
 - Las reseñas aprobadas se listan en el detalle del juego, cada una con el puntaje de su autor al lado.
 
 **Anti review bombing**
