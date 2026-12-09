@@ -48,6 +48,7 @@ describe('Alta de juegos (e2e)', () => {
       ],
       platforms: [{ id: options.platformIds[0], name: 'SNES' }],
       averageScore: null,
+      ratingCount: 0,
     });
     const { id } = response.body as { id: string };
     const saved = await testApp.prisma.game.findUniqueOrThrow({

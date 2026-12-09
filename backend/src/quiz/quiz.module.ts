@@ -5,5 +5,6 @@ import { QuizService } from './quiz.service.js';
 @Module({
   controllers: [QuizController],
   providers: [QuizService],
+  exports: [QuizService],
 })
 export class QuizModule {}

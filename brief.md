@@ -52,15 +52,21 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Un quiz aprobado **no vence**: si el usuario sale sin calificar, puede volver después y calificar sin responder de nuevo.
 - El quiz exige sesión. Sin sesión, el detalle del juego invita a iniciarla, y después de iniciar sesión desde ahí el usuario vuelve a la página de ese juego.
 - Si el admin **borra o edita** una pregunta que forma parte de un quiz **en curso** (aunque el usuario ya la haya respondido), ese quiz se descarta sin penalidad: se comprueba al traer la siguiente pregunta, se le avisa al usuario con humor que el juego se editó mientras respondía, y empieza con un sorteo nuevo sin esperar.
-- Con el quiz aprobado y mientras no exista la calificación (cambio 5), el detalle del juego lo muestra como "en espera de calificación".
+- Con el quiz aprobado y sin calificar, el detalle del juego muestra el formulario para calificar.
 - Si el juego se da de baja con un quiz en curso, el quiz deja de estar disponible, igual que el juego.
 
 **Calificación y reseñas**
 
 - RN-09: El puntaje es un entero de 1 a 100.
 - RN-10: Un usuario califica **una sola vez por juego**, y no puede editar la calificación en el MVP.
-- RN-11: La reseña es opcional y **queda pendiente de aprobación** de un administrador. El puntaje se publica igual, aunque la reseña esté pendiente.
+- RN-11: La reseña es opcional y se escribe **después de calificar** (se puede ignorar). **Queda pendiente de aprobación** de un administrador. El puntaje se publica igual, aunque la reseña esté pendiente.
 - RN-12: El administrador aprueba o rechaza reseñas desde un listado de pendientes.
+- Calificar tiene tres pasos: aprobar el quiz habilita el formulario del puntaje, y calificar habilita la reseña.
+- El puntaje se elige con un slider o escribiéndolo a mano. Debajo se muestra un texto que describe el valor elegido: 1 a 30 _Injugable_, 31 a 50 _Jugable_, 51 a 65 _Cumple_, 66 a 80 _Bastante bien_, 81 a 90 _¡Juegazo!_, 91 a 95 _Memorable_ y 96 a 100 _Revolucionó la industria_. El slider arranca en 50.
+- Como la calificación no se puede editar, antes de enviarla se pide confirmación.
+- Después de calificar, el detalle del juego muestra el puntaje propio con su texto (por ejemplo "le diste 85 · ¡Juegazo!") y un botón para volver al listado. Cuando exista la reseña, invita a escribirla.
+- El promedio público es un entero redondeado y se muestra con la cantidad de calificaciones publicadas, aunque sean menos de 5. Sin calificaciones dice "Sin calificaciones todavía". El texto descriptivo no se usa para el promedio.
+- Las reseñas aprobadas se listan en el detalle del juego, cada una con el puntaje de su autor al lado.
 
 **Anti review bombing**
 
@@ -77,8 +83,8 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 2. ABM de juegos con sus preguntas (admin).
 3. Listado y detalle de juegos con puntaje promedio.
 4. Quiz previo con cooldown de una semana.
-5. Calificación de 1 a 100 con reseña opcional.
-6. Moderación de reseñas (admin).
+5. Calificación de 1 a 100.
+6. Reseña opcional y su moderación (admin).
 7. Anti review bombing con justificación y revisión.
 
 **Fase 2 (fuera por ahora)**
@@ -135,8 +141,8 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 2. **Auth y roles:** registro, login, seed del admin, guardas por rol.
 3. **Juegos y preguntas:** ABM del admin, listado y detalle.
 4. **Quiz:** sorteo de preguntas, validación y cooldown de una semana.
-5. **Calificación y reseñas:** puntaje, reseña pendiente, promedio publicado. El listado de juegos pasa a ordenarse por promedio (los que no tienen calificaciones, al final); hasta entonces se ordena por nombre.
-6. **Moderación:** listado de reseñas pendientes y decisión del admin.
+5. **Calificación:** puntaje, promedio publicado y estado del juego después de calificar. El listado de juegos pasa a ordenarse por el promedio exacto, de mayor a menor (empates por nombre; los que no tienen calificaciones, al final y por nombre); hasta entonces se ordena por nombre.
+6. **Reseñas y moderación:** escribir la reseña después de calificar, listado de pendientes, decisión del admin y listado de reseñas aprobadas en el detalle del juego.
 7. **Anti review bombing:** detección, justificación y revisión.
 
 ## 7. Convenciones de trabajo

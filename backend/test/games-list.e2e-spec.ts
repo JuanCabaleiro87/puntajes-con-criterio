@@ -46,7 +46,7 @@ describe('Listado público de juegos (e2e)', () => {
     const body = response.body as GamePage;
     expect(body).toMatchObject({ total: 25, page: 1, pageSize: 20 });
     expect(body.items).toHaveLength(20);
-    expect(body.items[0]).toMatchObject({ name: 'Juego 01', averageScore: null });
+    expect(body.items[0]).toMatchObject({ name: 'Juego 01', averageScore: null, ratingCount: 0 });
   });
 
   it('devuelve la página y el tamaño pedidos', async () => {
@@ -96,5 +96,60 @@ describe('Listado público de juegos (e2e)', () => {
     const body = response.body as GamePage;
     expect(body.total).toBe(1);
     expect(body.items.map(({ name }) => name)).toEqual(['Activo']);
+  });
+
+  describe('orden por promedio', () => {
+    /** Los nombres del listado completo, en el orden en que llegan. */
+    const listedNames = async () => {
+      const response = await list().expect(200);
+      return (response.body as GamePage).items.map(({ name }) => name);
+    };
+
+    it('ordena de mayor a menor promedio, con los juegos sin calificaciones al final por nombre', async () => {
+      await insertGame(testApp.prisma, options, { name: 'Braid' });
+      await insertGame(testApp.prisma, options, {
+        name: 'Asteroids',
+        averageScore: 70,
+        ratingCount: 2,
+      });
+      await insertGame(testApp.prisma, options, { name: 'Anodyne' });
+      await insertGame(testApp.prisma, options, {
+        name: 'Zelda',
+        averageScore: 90,
+        ratingCount: 1,
+      });
+
+      expect(await listedNames()).toEqual(['Zelda', 'Asteroids', 'Anodyne', 'Braid']);
+    });
+
+    it('a igual promedio, ordena por nombre', async () => {
+      await insertGame(testApp.prisma, options, {
+        name: 'Metroid',
+        averageScore: 80,
+        ratingCount: 1,
+      });
+      await insertGame(testApp.prisma, options, {
+        name: 'castlevania',
+        averageScore: 80,
+        ratingCount: 3,
+      });
+
+      expect(await listedNames()).toEqual(['castlevania', 'Metroid']);
+    });
+
+    it('usa el promedio exacto, no el redondeado', async () => {
+      await insertGame(testApp.prisma, options, {
+        name: 'Alpha',
+        averageScore: 80.4,
+        ratingCount: 5,
+      });
+      await insertGame(testApp.prisma, options, {
+        name: 'Beta',
+        averageScore: 80.6,
+        ratingCount: 5,
+      });
+
+      expect(await listedNames()).toEqual(['Beta', 'Alpha']);
+    });
   });
 });

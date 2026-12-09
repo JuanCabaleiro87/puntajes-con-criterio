@@ -8,7 +8,7 @@ import { useGame } from '@/lib/games/use-games';
 import { AverageScore } from './average-score';
 import { GameImage } from './game-image';
 import { GameNotFound } from './game-not-found';
-import { QuizCallToAction } from './quiz-call-to-action';
+import { RatingSection } from './rating-section';
 
 function OptionList({ title, items }: { title: string; items: { id: number; name: string }[] }) {
   const titleId = useId();
@@ -52,11 +52,11 @@ export function GameDetail({ id }: { id: string }) {
           <h1 className="text-3xl font-bold tracking-tight">{game.name}</h1>
           <p className="text-muted-foreground">{game.year}</p>
         </div>
-        <AverageScore score={game.averageScore} className="text-base" />
+        <AverageScore score={game.averageScore} count={game.ratingCount} className="text-base" />
         <p>{game.description}</p>
         <OptionList title="Géneros" items={game.genres} />
         <OptionList title="Plataformas" items={game.platforms} />
-        <QuizCallToAction gameId={game.id} />
+        <RatingSection gameId={game.id} />
       </div>
     </article>
   );

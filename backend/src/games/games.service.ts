@@ -25,12 +25,19 @@ export class GamesService {
     private readonly clock: Clock,
   ) {}
 
-  /** Juegos activos ordenados por nombre (sin distinguir mayúsculas) y, a igual nombre, por año. */
+  /**
+   * Juegos activos ordenados por promedio exacto, de mayor a menor, con los que no tienen
+   * calificaciones al final. A igual promedio, por nombre (sin distinguir mayúsculas) y por año.
+   */
   async list({ page, pageSize }: ListGamesQueryDto): Promise<GamePageDto> {
     const [games, total] = await this.prisma.$transaction([
       this.prisma.game.findMany({
         where: ACTIVE,
-        orderBy: [{ normalizedName: 'asc' }, { year: 'asc' }],
+        orderBy: [
+          { averageScore: { sort: 'desc', nulls: 'last' } },
+          { normalizedName: 'asc' },
+          { year: 'asc' },
+        ],
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: WITH_OPTIONS,

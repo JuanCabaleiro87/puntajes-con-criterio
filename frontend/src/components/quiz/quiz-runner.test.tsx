@@ -82,7 +82,7 @@ describe('QuizRunner', () => {
     await chooseAndAnswer('Opción A3');
 
     expect(
-      await screen.findByText('Quiz aprobado: en espera de calificación.'),
+      await screen.findByText('Quiz aprobado: ya podés calificar el juego.'),
     ).toBeInTheDocument();
     expect(answers).toEqual([
       { position: 1, option: 1 },
@@ -174,7 +174,7 @@ describe('QuizRunner', () => {
     renderWithProviders(<QuizRunner gameId={game.id} />);
 
     expect(
-      await screen.findByText('Quiz aprobado: en espera de calificación.'),
+      await screen.findByText('Quiz aprobado: ya podés calificar el juego.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver al juego' })).toHaveAttribute(
       'href',

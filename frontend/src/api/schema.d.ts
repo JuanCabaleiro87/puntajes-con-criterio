@@ -244,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{gameId}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RatingsController_mine"];
+        put?: never;
+        post: operations["RatingsController_rate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -293,6 +309,11 @@ export interface components {
             platforms: components["schemas"]["GameOptionDto"][];
             /** @description Promedio de las calificaciones publicadas; null si todavía no hay. */
             averageScore: number | null;
+            /**
+             * @description Cantidad de calificaciones publicadas.
+             * @example 12
+             */
+            ratingCount: number;
         };
         GamePageDto: {
             items: components["schemas"]["GameSummaryDto"][];
@@ -316,6 +337,11 @@ export interface components {
             platforms: components["schemas"]["GameOptionDto"][];
             /** @description Promedio de las calificaciones publicadas; null si todavía no hay. */
             averageScore: number | null;
+            /**
+             * @description Cantidad de calificaciones publicadas.
+             * @example 12
+             */
+            ratingCount: number;
             description: string;
         };
         QuestionInputDto: {
@@ -431,6 +457,18 @@ export interface components {
             position: number;
             /** @description Índice de la opción elegida, en el orden en que se mostraron. */
             option: number;
+        };
+        MyRatingDto: {
+            /** @description Si el usuario ya calificó el juego. */
+            rated: boolean;
+            /** @example 85 */
+            score?: number;
+            /** Format: date-time */
+            ratedAt?: string;
+        };
+        RateGameDto: {
+            /** @example 85 */
+            score: number;
         };
     };
     responses: never;
@@ -1203,6 +1241,103 @@ export interface operations {
                 content?: never;
             };
             /** @description No hay un quiz en curso, o esa no es la pregunta actual (por ejemplo, un doble envío). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RatingsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Si el usuario ya calificó el juego y con qué. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRatingDto"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El juego no existe o fue dado de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RatingsController_rate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateGameDto"];
+            };
+        };
+        responses: {
+            /** @description La calificación registrada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRatingDto"];
+                };
+            };
+            /** @description El puntaje no es un entero de 1 a 100. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El usuario no aprobó el quiz del juego. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El juego no existe o fue dado de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El usuario ya calificó el juego. */
             409: {
                 headers: {
                     [name: string]: unknown;

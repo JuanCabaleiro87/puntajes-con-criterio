@@ -13,7 +13,11 @@ export function GameCard({ game }: { game: GameSummary }) {
         <div className="flex flex-1 flex-col gap-1 p-3">
           <h2 className="font-semibold leading-tight">{game.name}</h2>
           <p className="text-muted-foreground text-sm">{game.year}</p>
-          <AverageScore score={game.averageScore} className="mt-auto pt-2" />
+          <AverageScore
+            score={game.averageScore}
+            count={game.ratingCount}
+            className="mt-auto pt-2"
+          />
         </div>
       </Link>
     </article>

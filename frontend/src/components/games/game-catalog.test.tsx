@@ -49,6 +49,17 @@ describe('GameCatalog', () => {
     expect(within(card).getByText('Sin calificaciones todavía')).toBeInTheDocument();
   });
 
+  it('muestra el promedio con la cantidad de calificaciones', async () => {
+    respondWithPage(
+      gamePage([gameSummary({ name: 'Celeste', averageScore: 72.33, ratingCount: 3 })]),
+    );
+    renderWithProviders(<GameCatalog />);
+
+    const card = (await screen.findByRole('heading', { name: 'Celeste' })).closest('article');
+    if (!card) throw new Error('El juego no está dentro de un article.');
+    expect(within(card).getByText('72 / 100 · 3 calificaciones')).toBeInTheDocument();
+  });
+
   it('enlaza cada juego a su página', async () => {
     const game = gameSummary({ name: 'Celeste' });
     respondWithPage(gamePage([game]));

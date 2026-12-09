@@ -46,6 +46,7 @@ describe('Detalle público de un juego (e2e)', () => {
       genres: [{ id: options.genreIds[0], name: 'RPG' }],
       platforms: [{ id: options.platformIds[0], name: 'SNES' }],
       averageScore: null,
+      ratingCount: 0,
     });
   });
 
