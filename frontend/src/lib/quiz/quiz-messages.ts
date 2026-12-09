@@ -9,4 +9,4 @@ export function cooldownMessage(retryAt: string | undefined): string {
 export const QUESTIONS_CHANGED_MESSAGE =
   'El juego fue editado mientras respondías el quiz: vas a tener que reiniciarlo, pero como ya lo jugaste no va a ser un problema, ¿no?';
 
-export const PASSED_MESSAGE = 'Quiz aprobado: en espera de calificación.';
+export const PASSED_MESSAGE = 'Quiz aprobado: ya podés calificar el juego.';

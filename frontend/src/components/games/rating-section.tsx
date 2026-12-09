@@ -4,8 +4,25 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { useSession } from '@/lib/auth/use-session';
-import { cooldownMessage, PASSED_MESSAGE } from '@/lib/quiz/quiz-messages';
+import { cooldownMessage } from '@/lib/quiz/quiz-messages';
 import { type QuizState, useQuizState } from '@/lib/quiz/use-quiz';
+import { scoreLabel } from '@/lib/rating/score-label';
+import { useMyRating } from '@/lib/rating/use-rating';
+import { RatingForm } from './rating-form';
+
+/** La calificación propia, ya registrada: no se puede cambiar. */
+function RatedMessage({ score }: { score: number }) {
+  return (
+    <>
+      <p>
+        Ya calificaste este juego: le diste {score} · {scoreLabel(score)}
+      </p>
+      <Link href="/" className={buttonVariants({ variant: 'outline' })}>
+        Volver al catálogo
+      </Link>
+    </>
+  );
+}
 
 function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
   const quizHref = `/juegos/${gameId}/quiz`;
@@ -33,7 +50,7 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
         </>
       );
     case 'PASSED':
-      return <p>{PASSED_MESSAGE}</p>;
+      return <RatingForm gameId={gameId} />;
     case 'COOLDOWN':
       return <p>{cooldownMessage(state.retryAt)} Sin apuro: el quiz te espera.</p>;
     default: {
@@ -44,10 +61,14 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
   }
 }
 
-/** La sección para calificar del detalle de un juego, según la sesión y el estado del quiz. */
+/**
+ * La sección para calificar del detalle de un juego: según la sesión, la calificación propia y,
+ * si todavía no calificó, el estado del quiz.
+ */
 export function RatingSection({ gameId }: { gameId: string }) {
   const { data: user, isPending: sessionPending } = useSession();
-  const quiz = useQuizState(gameId, Boolean(user));
+  const rating = useMyRating(gameId, Boolean(user));
+  const quiz = useQuizState(gameId, rating.data?.rated === false);
 
   let content: ReactNode = null;
   if (!sessionPending && !user) {
@@ -60,6 +81,8 @@ export function RatingSection({ gameId }: { gameId: string }) {
         </Link>
       </>
     );
+  } else if (rating.data?.rated && rating.data.score !== undefined) {
+    content = <RatedMessage score={rating.data.score} />;
   } else if (quiz.data) {
     content = <QuizStatus gameId={gameId} state={quiz.data} />;
   }
