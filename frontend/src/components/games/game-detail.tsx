@@ -1,14 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useId } from 'react';
 import { ApiError, HTTP_NOT_FOUND } from '@/api/errors';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
 import { useGame } from '@/lib/games/use-games';
 import { AverageScore } from './average-score';
 import { GameImage } from './game-image';
+import { GameNotFound } from './game-not-found';
 import { QuizCallToAction } from './quiz-call-to-action';
 
 function OptionList({ title, items }: { title: string; items: { id: number; name: string }[] }) {
@@ -35,17 +34,7 @@ export function GameDetail({ id }: { id: string }) {
 
   if (isPending) return <p className="text-muted-foreground">Cargando juego…</p>;
   if (error instanceof ApiError && error.status === HTTP_NOT_FOUND) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">No encontramos ese juego</h1>
-        <p className="text-muted-foreground">
-          Capaz lo dieron de baja, o el link está mal. Pasa en las mejores familias.
-        </p>
-        <Link href="/" className={buttonVariants({ variant: 'outline' })}>
-          Volver al catálogo
-        </Link>
-      </div>
-    );
+    return <GameNotFound />;
   }
   if (!game) {
     return (

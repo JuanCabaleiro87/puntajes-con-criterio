@@ -78,7 +78,7 @@
   - `IN_PROGRESS`: enlace para seguirlo.
   - `PASSED`: "Quiz aprobado: en espera de calificación".
   - `COOLDOWN`: mensaje con humor y la fecha.
-- [ ] 5.3 TDD: tests de la página del quiz en rojo, y la página `/juegos/[id]/quiz` en verde. Casos:
+- [x] 5.3 TDD: tests de la página del quiz en rojo, y la página `/juegos/[id]/quiz` en verde. Casos:
   - `AVAILABLE` muestra las reglas y el botón para empezar.
   - Responder bien las 3 preguntas muestra "Pregunta 1 de 3" a "3 de 3" y el aviso de aprobado, en espera de calificación.
   - Si la respuesta vuelve con `questionsChanged`, aparece el aviso de que el juego se editó y el botón para empezar de nuevo.
