@@ -23,7 +23,7 @@
 - [x] 2.3 TDD: e2e en rojo de la unicidad, y en verde la traducción del P2002 a 409:
   - Un segundo intento responde 409 y deja la primera calificación intacta.
   - Dos pedidos simultáneos del mismo usuario: uno 201, el otro 409, y una sola fila.
-- [ ] 2.4 TDD: e2e en rojo del promedio, y en verde el recálculo en la transacción, con la fila del juego bloqueada y `averageScore` y `ratingCount` en `GameSummaryDto.from`:
+- [x] 2.4 TDD: e2e en rojo del promedio, y en verde el recálculo en la transacción, con la fila del juego bloqueada y `averageScore` y `ratingCount` en `GameSummaryDto.from`:
   - Sin calificaciones, el listado y el detalle dan `averageScore: null` y `ratingCount: 0`.
   - Después de calificar con 80, dan 80 y 1.
   - Dos usuarios que califican a la vez con 60 y 90 dejan 75 y 2.

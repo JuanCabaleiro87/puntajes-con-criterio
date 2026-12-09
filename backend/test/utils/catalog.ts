@@ -50,7 +50,13 @@ export function validGamePayload(options: CatalogOptions, overrides: Record<stri
 export async function insertGame(
   prisma: PrismaService,
   options: CatalogOptions,
-  data: { name: string; year?: number; deletedAt?: Date },
+  data: {
+    name: string;
+    year?: number;
+    deletedAt?: Date;
+    averageScore?: number;
+    ratingCount?: number;
+  },
 ) {
   return prisma.game.create({
     data: {
@@ -60,6 +66,8 @@ export async function insertGame(
       description: faker.lorem.sentence(),
       imageUrl: faker.image.url(),
       deletedAt: data.deletedAt,
+      averageScore: data.averageScore,
+      ratingCount: data.ratingCount,
       genres: { connect: [{ id: options.genreIds[0] }] },
       platforms: { connect: [{ id: options.platformIds[0] }] },
       questions: { create: [validQuestion(), validQuestion(), validQuestion()] },
