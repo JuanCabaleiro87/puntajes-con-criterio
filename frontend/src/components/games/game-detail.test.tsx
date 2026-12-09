@@ -3,11 +3,17 @@ import { http, HttpResponse } from 'msw';
 import { gameDetail } from '@/test/fixtures/games';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
+import { sessionHandler } from '@/test/session';
 import { GameDetail } from './game-detail';
 
 const GAME_URL = '/api/games/:id';
 
 describe('GameDetail', () => {
+  beforeEach(() => {
+    // La sección para calificar pregunta por la sesión: estos tests son sin sesión.
+    server.use(sessionHandler(null));
+  });
+
   it('muestra los datos públicos del juego', async () => {
     const game = gameDetail({
       name: 'Hollow Knight',

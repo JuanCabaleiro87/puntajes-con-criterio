@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { useGame } from '@/lib/games/use-games';
 import { AverageScore } from './average-score';
 import { GameImage } from './game-image';
+import { QuizCallToAction } from './quiz-call-to-action';
 
 function OptionList({ title, items }: { title: string; items: { id: number; name: string }[] }) {
   const titleId = useId();
@@ -66,6 +67,7 @@ export function GameDetail({ id }: { id: string }) {
         <p>{game.description}</p>
         <OptionList title="Géneros" items={game.genres} />
         <OptionList title="Plataformas" items={game.platforms} />
+        <QuizCallToAction gameId={game.id} />
       </div>
     </article>
   );
