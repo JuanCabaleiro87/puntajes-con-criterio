@@ -36,3 +36,18 @@ export function questionBank(prisma: PrismaService, gameId: string) {
 export function shownCorrectPosition(optionOrder: number[], correctOption: number): number {
   return optionOrder.indexOf(correctOption);
 }
+
+/** La posición en la que se muestra la opción correcta de la pregunta `position` del quiz en curso. */
+export async function correctAnswerAt(prisma: PrismaService, attemptId: string, position: number) {
+  const drawn = await prisma.quizAttemptQuestion.findUniqueOrThrow({
+    where: { attemptId_position: { attemptId, position } },
+    include: { question: true },
+  });
+  if (!drawn.question) throw new Error('La pregunta sorteada fue borrada.');
+  return shownCorrectPosition(drawn.optionOrder, drawn.question.correctOption);
+}
+
+/** Una posición que muestra una opción incorrecta. */
+export async function wrongAnswerAt(prisma: PrismaService, attemptId: string, position: number) {
+  return ((await correctAnswerAt(prisma, attemptId, position)) + 1) % 4;
+}
