@@ -45,7 +45,7 @@
   - Un valor como 120 muestra un error y deshabilita el envío.
   - Al enviar pide confirmación con el puntaje. Cancelar no manda nada; confirmar manda el `POST`.
   - Un 409 muestra un toast.
-- [ ] 3.5 TDD: tests en rojo de la sección del detalle, y en verde `RatingSection` (ex `QuizCallToAction`). Casos:
+- [x] 3.5 TDD: tests en rojo de la sección del detalle, y en verde `RatingSection` (ex `QuizCallToAction`). Casos:
   - Con el quiz aprobado y sin calificación, muestra el formulario.
   - Ya calificado, muestra "le diste 85 · ¡Juegazo!" y "Volver al catálogo", y no pide el estado del quiz.
   - Al confirmar, la sección pasa a mostrar la calificación y el promedio del detalle se actualiza.
@@ -54,7 +54,7 @@
 
 ## 4. Documentación y cierre
 
-- [ ] 4.1 Revisar que el brief refleja lo implementado y actualizar CLAUDE.md con lo que cruza archivos: el promedio guardado en `Game`, que se recalcula solo desde `RatingsService` bajo el lock de la fila, y que las calificaciones se cuentan por su estado.
+- [x] 4.1 Revisar que el brief refleja lo implementado y actualizar CLAUDE.md con lo que cruza archivos: el promedio guardado en `Game`, que se recalcula solo desde `RatingsService` bajo el lock de la fila, y que las calificaciones se cuentan por su estado.
 - [ ] 4.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Aprobar un quiz, ver el formulario, mover el slider y escribir, cancelar la confirmación y después confirmar.
   - Ver la calificación propia y el promedio actualizado en el detalle y en el listado.
