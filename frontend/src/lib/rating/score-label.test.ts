@@ -19,4 +19,8 @@ describe('scoreLabel', () => {
   ])('el puntaje %d es "%s"', (score, label) => {
     expect(scoreLabel(score)).toBe(label);
   });
+
+  it.each([0, 101])('un puntaje fuera de rango (%d) es un error', (score) => {
+    expect(() => scoreLabel(score)).toThrow(RangeError);
+  });
 });
