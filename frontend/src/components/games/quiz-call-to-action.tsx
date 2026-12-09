@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { useSession } from '@/lib/auth/use-session';
-import { formatRetryAt } from '@/lib/quiz/format-retry-at';
+import { cooldownMessage, PASSED_MESSAGE } from '@/lib/quiz/quiz-messages';
 import { type QuizState, useQuizState } from '@/lib/quiz/use-quiz';
 
 function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
@@ -33,14 +33,9 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
         </>
       );
     case 'PASSED':
-      return <p>Quiz aprobado: en espera de calificación.</p>;
+      return <p>{PASSED_MESSAGE}</p>;
     case 'COOLDOWN':
-      return (
-        <p>
-          Andá a terminar el juego y volvé el {formatRetryAt(state.retryAt ?? '')}. Sin apuro: el
-          quiz te espera.
-        </p>
-      );
+      return <p>{cooldownMessage(state.retryAt)} Sin apuro: el quiz te espera.</p>;
     default: {
       // Si la API suma un estado, TypeScript marca acá que falta mostrarlo.
       const unknownStatus: never = state.status;
