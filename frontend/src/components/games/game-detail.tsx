@@ -52,7 +52,7 @@ export function GameDetail({ id }: { id: string }) {
           <h1 className="text-3xl font-bold tracking-tight">{game.name}</h1>
           <p className="text-muted-foreground">{game.year}</p>
         </div>
-        <AverageScore score={game.averageScore} className="text-base" />
+        <AverageScore score={game.averageScore} count={game.ratingCount} className="text-base" />
         <p>{game.description}</p>
         <OptionList title="Géneros" items={game.genres} />
         <OptionList title="Plataformas" items={game.platforms} />
