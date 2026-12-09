@@ -40,6 +40,14 @@ export class QuizService {
     return this.toDto(resolveQuizState(attempts, this.clock.now()));
   }
 
+  /** Si el usuario aprobó alguna vez el quiz del juego: un aprobado no vence ni cambia. */
+  async hasPassed(userId: string, gameId: string): Promise<boolean> {
+    const passed = await this.prisma.quizAttempt.count({
+      where: { userId, gameId, status: 'PASSED' },
+    });
+    return passed > 0;
+  }
+
   /**
    * Empieza el quiz si está disponible: descarta sin penalidad un intento cuyas preguntas
    * cambiaron y sortea uno nuevo. En cualquier otro estado (en curso, aprobado o en cooldown)

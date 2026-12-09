@@ -1,12 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Clock } from '../clock/clock.js';
 import { assertActiveGame } from '../games/active-game.js';
+import { RatingStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { QuizService } from '../quiz/quiz.service.js';
 import { MyRatingDto } from './dto/my-rating.dto.js';
+import type { RateGameDto } from './dto/rate-game.dto.js';
+
+const QUIZ_NOT_PASSED = 'Primero demostrá que lo jugaste: aprobá el quiz de este juego.';
 
 /** Las calificaciones de 1 a 100 (RN-09, RN-10). */
 @Injectable()
 export class RatingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+    private readonly quiz: QuizService,
+  ) {}
 
   /** La calificación del usuario en el juego, sin modificar nada. */
   async mine(userId: string, gameId: string): Promise<MyRatingDto> {
@@ -14,6 +24,24 @@ export class RatingsService {
     const rating = await this.prisma.rating.findUnique({
       where: { userId_gameId: { userId, gameId } },
       select: { score: true, createdAt: true },
+    });
+    return MyRatingDto.from(rating);
+  }
+
+  /** Registra la calificación de quien aprobó el quiz. Por ahora se publica al momento. */
+  async rate(userId: string, gameId: string, { score }: RateGameDto): Promise<MyRatingDto> {
+    await assertActiveGame(this.prisma, gameId);
+    if (!(await this.quiz.hasPassed(userId, gameId))) {
+      throw new ForbiddenException(QUIZ_NOT_PASSED);
+    }
+    const rating = await this.prisma.rating.create({
+      data: {
+        userId,
+        gameId,
+        score,
+        status: RatingStatus.PUBLISHED,
+        createdAt: this.clock.now(),
+      },
     });
     return MyRatingDto.from(rating);
   }

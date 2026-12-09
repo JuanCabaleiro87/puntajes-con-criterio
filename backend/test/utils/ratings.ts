@@ -15,6 +15,13 @@ export async function userIdOf(testApp: TestApp, cookie: string): Promise<string
   return (response.body as { id: string }).id;
 }
 
+interface InsertQuizAttempt {
+  userId: string;
+  gameId: string;
+  status: QuizStatus;
+  finishedAt: Date;
+}
+
 /** Guarda un intento de quiz terminado (o en curso) del usuario en el juego, sin pasar por la API. */
 export async function insertQuizAttempt(
   prisma: PrismaService,
@@ -30,13 +37,6 @@ export async function insertQuizAttempt(
       finishedAt: status === QuizStatus.IN_PROGRESS ? null : finishedAt,
     },
   });
-}
-
-interface InsertQuizAttempt {
-  userId: string;
-  gameId: string;
-  status: QuizStatus;
-  finishedAt: Date;
 }
 
 /** Deja aprobado el quiz del usuario en el juego, sin pasar por la API. */
