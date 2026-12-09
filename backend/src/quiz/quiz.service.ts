@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { isUUID } from 'class-validator';
 import { Clock } from '../clock/clock.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Random } from '../random/random.js';
 import type { AnswerQuizDto } from './dto/answer-quiz.dto.js';
@@ -51,8 +52,24 @@ export class QuizService {
     const state = resolveQuizState(await this.attemptsOf(userId, gameId), now);
     if (state.status !== 'AVAILABLE') return this.toDto(state);
 
+    try {
+      await this.createAttempt(userId, gameId, state.changedAttempt?.id, now);
+    } catch (error) {
+      // Otro pedido simultáneo ya empezó el quiz: el índice único dejó pasar solo uno.
+      if (!isUniqueViolation(error)) throw error;
+    }
+    return this.state(userId, gameId);
+  }
+
+  /** Sortea y guarda un intento nuevo, descartando antes el que tenía preguntas cambiadas. */
+  private async createAttempt(
+    userId: string,
+    gameId: string,
+    changedAttemptId: string | undefined,
+    now: Date,
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      if (state.changedAttempt) await this.discard(tx, state.changedAttempt.id, now);
+      if (changedAttemptId) await this.discard(tx, changedAttemptId, now);
       const bank = await tx.question.findMany({
         where: { gameId },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -76,7 +93,6 @@ export class QuizService {
         },
       });
     });
-    return this.state(userId, gameId);
   }
 
   /** Valida la respuesta a la pregunta actual y avanza el quiz. */
