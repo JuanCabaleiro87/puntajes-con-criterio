@@ -57,6 +57,14 @@ describe('GameDetail', () => {
     expect(screen.getByText('Sin calificaciones todavía')).toBeInTheDocument();
   });
 
+  it('muestra el promedio con la cantidad de calificaciones', async () => {
+    const game = gameDetail({ name: 'Celeste', averageScore: 64, ratingCount: 1 });
+    server.use(http.get(GAME_URL, () => HttpResponse.json(game)));
+    renderWithProviders(<GameDetail id={game.id} />);
+
+    expect(await screen.findByText('64 / 100 · 1 calificación')).toBeInTheDocument();
+  });
+
   it('muestra "no encontrado" si el juego no existe', async () => {
     server.use(
       http.get(GAME_URL, () =>
