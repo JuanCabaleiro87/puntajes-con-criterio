@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Clock } from '../clock/clock.js';
-import { assertActiveGame } from '../games/active-game.js';
+import { assertActiveGame, GAME_NOT_FOUND } from '../games/active-game.js';
 import { type Prisma, RatingStatus } from '../generated/prisma/client.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -13,7 +13,6 @@ import { QuizService } from '../quiz/quiz.service.js';
 import { MyRatingDto } from './dto/my-rating.dto.js';
 import type { RateGameDto } from './dto/rate-game.dto.js';
 
-const GAME_NOT_FOUND = 'No existe ese juego.';
 const ALREADY_RATED = 'Ya calificaste este juego, y la calificación no se puede cambiar.';
 const QUIZ_NOT_PASSED = 'Primero demostrá que lo jugaste: aprobá el quiz de este juego.';
 

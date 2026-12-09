@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import type { PrismaService } from '../prisma/prisma.service.js';
 
-const GAME_NOT_FOUND = 'No existe ese juego.';
+export const GAME_NOT_FOUND = 'No existe ese juego.';
 
 /** 404 si el juego no existe, fue dado de baja o el id ni siquiera es un UUID. */
 export async function assertActiveGame(prisma: PrismaService, gameId: string): Promise<void> {
