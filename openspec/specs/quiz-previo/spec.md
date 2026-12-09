@@ -217,8 +217,10 @@ La página de detalle de un juego SHALL mostrar una sección para calificar, que
 - Sin sesión, invita a iniciar sesión con un enlace que vuelve a ese juego.
 - `AVAILABLE`: ofrece responder el quiz.
 - `IN_PROGRESS`: ofrece seguirlo.
-- `PASSED`: indica que el quiz está aprobado y en espera de la calificación.
+- `PASSED`: muestra el formulario para calificar el juego.
 - `COOLDOWN`: muestra un mensaje con humor que lo manda a jugar el juego, con la fecha desde la que puede reintentar.
+
+Si el usuario ya calificó el juego, la sección MUST mostrar su calificación en lugar del estado del quiz.
 
 #### Scenario: Sin sesión
 
@@ -227,8 +229,13 @@ La página de detalle de un juego SHALL mostrar una sección para calificar, que
 
 #### Scenario: Quiz aprobado
 
-- **WHEN** un usuario con el quiz aprobado abre el detalle del juego
-- **THEN** ve que el quiz está aprobado y en espera de la calificación
+- **WHEN** un usuario con el quiz aprobado que todavía no calificó abre el detalle del juego
+- **THEN** ve el formulario para calificarlo
+
+#### Scenario: Ya calificado
+
+- **WHEN** un usuario que ya calificó el juego abre su detalle
+- **THEN** ve su calificación y no el formulario ni el estado del quiz
 
 #### Scenario: En cooldown
 

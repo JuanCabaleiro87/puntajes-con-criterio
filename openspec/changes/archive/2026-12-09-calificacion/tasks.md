@@ -55,7 +55,7 @@
 ## 4. Documentación y cierre
 
 - [x] 4.1 Revisar que el brief refleja lo implementado y actualizar CLAUDE.md con lo que cruza archivos: el promedio guardado en `Game`, que se recalcula solo desde `RatingsService` bajo el lock de la fila, y que las calificaciones se cuentan por su estado.
-- [ ] 4.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [x] 4.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Aprobar un quiz, ver el formulario, mover el slider y escribir, cancelar la confirmación y después confirmar.
   - Ver la calificación propia y el promedio actualizado en el detalle y en el listado.
   - Calificar otro juego con el otro usuario y ver el orden del listado.
