@@ -2,7 +2,7 @@
 
 ## 1. Base de datos
 
-- [ ] 1.1 Crear el modelo y su migración:
+- [x] 1.1 Crear el modelo y su migración:
   - Agregar al schema el enum `RatingStatus` (`PUBLISHED`) y el modelo `Rating` (`score`, `status`, `createdAt`, FK a usuario y juego en `Cascade`, `@@unique([userId, gameId])`).
   - Agregar `averageScore Float?` y `ratingCount Int @default(0)` en `Game`.
   - Crear la migración `calificacion` y sumar `"ratings"` al TRUNCATE de `test/utils/database.ts`.

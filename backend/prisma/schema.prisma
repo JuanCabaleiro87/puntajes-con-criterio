@@ -15,13 +15,14 @@ enum Role {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
+  id           String        @id @default(uuid()) @db.Uuid
   /// Siempre en minúsculas: la unicidad no distingue mayúsculas.
-  username     String   @unique @db.VarChar(20)
+  username     String        @unique @db.VarChar(20)
   passwordHash String
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
   quizAttempts QuizAttempt[]
+  ratings      Rating[]
 
   @@map("users")
 }
@@ -43,21 +44,26 @@ model Platform {
 }
 
 model Game {
-  id             String     @id @default(uuid()) @db.Uuid
-  name           String     @db.VarChar(100)
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String        @db.VarChar(100)
   /// El nombre sin espacios en los extremos y en minúsculas: sirve para ordenar y para la unicidad.
-  normalizedName String     @db.VarChar(100)
+  normalizedName String        @db.VarChar(100)
   year           Int
-  description    String     @db.VarChar(300)
-  imageUrl       String     @db.VarChar(2048)
+  description    String        @db.VarChar(300)
+  imageUrl       String        @db.VarChar(2048)
   /// Baja lógica: un juego dado de baja no aparece en ningún listado.
   deletedAt      DateTime?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  /// Promedio exacto de las calificaciones publicadas (null si no hay). Lo mantiene RatingsService.
+  averageScore   Float?
+  /// Cantidad de calificaciones publicadas. Lo mantiene RatingsService.
+  ratingCount    Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
   genres         Genre[]
   platforms      Platform[]
   questions      Question[]
   quizAttempts   QuizAttempt[]
+  ratings        Rating[]
 
   @@unique([normalizedName, year], where: { deletedAt: null })
   @@index([normalizedName])
@@ -65,17 +71,17 @@ model Game {
 }
 
 model Question {
-  id            String   @id @default(uuid()) @db.Uuid
-  gameId        String   @db.Uuid
-  game          Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  text          String   @db.VarChar(300)
+  id            String                @id @default(uuid()) @db.Uuid
+  gameId        String                @db.Uuid
+  game          Game                  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  text          String                @db.VarChar(300)
   /// Exactamente 4 opciones, en un orden fijo.
-  options       String[] @db.VarChar(150)
+  options       String[]              @db.VarChar(150)
   /// Índice (0 a 3) de la opción correcta dentro de `options`.
   correctOption Int
   /// Sube con cada edición: un quiz en curso que sorteó otra versión se descarta.
-  version       Int      @default(1)
-  createdAt     DateTime @default(now())
+  version       Int                   @default(1)
+  createdAt     DateTime              @default(now())
   quizQuestions QuizAttemptQuestion[]
 
   @@index([gameId])
@@ -126,4 +132,25 @@ model QuizAttemptQuestion {
   @@id([attemptId, position])
   @@index([questionId])
   @@map("quiz_attempt_questions")
+}
+
+enum RatingStatus {
+  /// Entra al promedio público. El anti review bombing (cambio 7) suma los estados de revisión.
+  PUBLISHED
+}
+
+/// El puntaje de 1 a 100 que un usuario le da a un juego, una sola vez (RN-09, RN-10).
+model Rating {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId    String       @db.Uuid
+  game      Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  score     Int
+  status    RatingStatus
+  createdAt DateTime
+
+  @@unique([userId, gameId])
+  @@index([gameId, status])
+  @@map("ratings")
 }
