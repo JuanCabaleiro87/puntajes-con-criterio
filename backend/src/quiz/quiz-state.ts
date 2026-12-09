@@ -1,3 +1,5 @@
+import { cooldownEndsAt } from './quiz-rules.js';
+
 export type QuizAttemptStatus = 'IN_PROGRESS' | 'PASSED' | 'FAILED' | 'DISCARDED';
 
 /** Lo que hace falta saber de un intento para decidir el estado del quiz. */
@@ -20,10 +22,44 @@ export type QuizState<A extends AttemptSnapshot> =
   | { status: 'PASSED' }
   | { status: 'COOLDOWN'; retryAt: Date };
 
-/** El estado del quiz de un usuario en un juego, a partir de todos sus intentos. */
+/** Si alguna pregunta del intento fue borrada o editada después del sorteo. */
+function hasChangedQuestions(attempt: AttemptSnapshot): boolean {
+  return attempt.questions.some(
+    ({ question, questionVersion }) => question?.version !== questionVersion,
+  );
+}
+
+/** El fallo más reciente, o undefined si nunca falló. */
+function latestFailure(attempts: readonly AttemptSnapshot[]): Date | undefined {
+  return attempts
+    .filter((attempt) => attempt.status === 'FAILED' && attempt.finishedAt)
+    .map((attempt) => attempt.finishedAt as Date)
+    .reduce<Date | undefined>(
+      (latest, date) => (!latest || date > latest ? date : latest),
+      undefined,
+    );
+}
+
+/**
+ * El estado del quiz de un usuario en un juego, a partir de todos sus intentos.
+ * En orden: aprobado (no vence), en curso (si sus preguntas no cambiaron), en cooldown, disponible.
+ */
 export function resolveQuizState<A extends AttemptSnapshot>(
-  _attempts: readonly A[],
-  _now: Date,
+  attempts: readonly A[],
+  now: Date,
 ): QuizState<A> {
-  throw new Error('Sin implementar');
+  if (attempts.some((attempt) => attempt.status === 'PASSED')) return { status: 'PASSED' };
+
+  const inProgress = attempts.find((attempt) => attempt.status === 'IN_PROGRESS');
+  if (inProgress && !hasChangedQuestions(inProgress)) {
+    return { status: 'IN_PROGRESS', attempt: inProgress };
+  }
+
+  const failedAt = latestFailure(attempts);
+  if (failedAt) {
+    const retryAt = cooldownEndsAt(failedAt);
+    if (retryAt > now) return { status: 'COOLDOWN', retryAt };
+  }
+
+  return inProgress ? { status: 'AVAILABLE', changedAttempt: inProgress } : { status: 'AVAILABLE' };
 }

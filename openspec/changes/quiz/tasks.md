@@ -18,7 +18,7 @@
   - Con exactamente 3 preguntas, salen las 3.
   - Con menos de 3, tira un error.
 - [x] 2.2 TDD: tests unitarios de `isCorrect` (la posición mostrada se traduce con `optionOrder`) y de `cooldownEndsAt` (el fallo más 168 horas exactas) en rojo, y las funciones en verde.
-- [ ] 2.3 TDD: tests unitarios de `resolveQuizState` en rojo, y la función en verde. Casos:
+- [x] 2.3 TDD: tests unitarios de `resolveQuizState` en rojo, y la función en verde. Casos:
   - Sin intentos, `AVAILABLE`.
   - Un `PASSED` gana sobre cualquier otro intento, incluso 30 días después.
   - Un `IN_PROGRESS` sin cambios da `IN_PROGRESS`.
