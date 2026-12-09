@@ -2,7 +2,7 @@
 
 ## 1. Base de datos, azar y reloj de tests
 
-- [ ] 1.1 Crear el modelo y su migración:
+- [x] 1.1 Crear el modelo y su migración:
   - Agregar al schema el enum `QuizStatus` y los modelos `QuizAttempt` y `QuizAttemptQuestion` (`questionId` opcional con `onDelete: SetNull`, `optionOrder Int[]` y `questionVersion Int`), y `version Int @default(1)` en `Question`.
   - Crear la migración `quiz`, con el índice único parcial `(userId, gameId) WHERE status = 'IN_PROGRESS'`. Si `partialIndexes` no acepta el enum, escribirlo en SQL a mano y dejarlo comentado en el schema.
   - Sumar las tablas nuevas al helper de vaciado de la base.
