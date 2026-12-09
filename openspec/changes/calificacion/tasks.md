@@ -27,7 +27,7 @@
   - Sin calificaciones, el listado y el detalle dan `averageScore: null` y `ratingCount: 0`.
   - Después de calificar con 80, dan 80 y 1.
   - Dos usuarios que califican a la vez con 60 y 90 dejan 75 y 2.
-- [ ] 2.5 TDD: e2e en rojo del orden del listado, y en verde el nuevo `orderBy`. Casos:
+- [x] 2.5 TDD: e2e en rojo del orden del listado, y en verde el nuevo `orderBy`. Casos:
   - Por promedio de mayor a menor, con los juegos sin calificaciones al final por nombre.
   - Empate de promedio, por nombre.
   - Un juego con promedio 80,6 va antes que uno con 80,4, aunque los dos redondeen distinto.

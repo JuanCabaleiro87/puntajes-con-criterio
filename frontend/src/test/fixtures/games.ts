@@ -17,6 +17,7 @@ export function gameSummary(overrides: Partial<GameSummary> = {}): GameSummary {
     genres: [{ id: 3, name: 'RPG' }],
     platforms: [{ id: 6, name: 'SNES' }],
     averageScore: null,
+    ratingCount: 0,
     ...overrides,
   };
 }

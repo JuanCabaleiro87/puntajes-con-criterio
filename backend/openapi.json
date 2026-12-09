@@ -784,6 +784,95 @@
           "quiz"
         ]
       }
+    },
+    "/api/games/{gameId}/rating": {
+      "get": {
+        "operationId": "RatingsController_mine",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Si el usuario ya calificó el juego y con qué.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRatingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "ratings"
+        ]
+      },
+      "post": {
+        "operationId": "RatingsController_rate",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateGameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La calificación registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyRatingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El puntaje no es un entero de 1 a 100."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "El usuario no aprobó el quiz del juego."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          },
+          "409": {
+            "description": "El usuario ya calificó el juego."
+          }
+        },
+        "tags": [
+          "ratings"
+        ]
+      }
     }
   },
   "info": {
@@ -939,6 +1028,11 @@
             "type": "number",
             "nullable": true,
             "description": "Promedio de las calificaciones publicadas; null si todavía no hay."
+          },
+          "ratingCount": {
+            "type": "number",
+            "description": "Cantidad de calificaciones publicadas.",
+            "example": 12
           }
         },
         "required": [
@@ -948,7 +1042,8 @@
           "imageUrl",
           "genres",
           "platforms",
-          "averageScore"
+          "averageScore",
+          "ratingCount"
         ]
       },
       "GamePageDto": {
@@ -1016,6 +1111,11 @@
             "nullable": true,
             "description": "Promedio de las calificaciones publicadas; null si todavía no hay."
           },
+          "ratingCount": {
+            "type": "number",
+            "description": "Cantidad de calificaciones publicadas.",
+            "example": 12
+          },
           "description": {
             "type": "string"
           }
@@ -1028,6 +1128,7 @@
           "genres",
           "platforms",
           "averageScore",
+          "ratingCount",
           "description"
         ]
       },
@@ -1309,6 +1410,42 @@
         "required": [
           "position",
           "option"
+        ]
+      },
+      "MyRatingDto": {
+        "type": "object",
+        "properties": {
+          "rated": {
+            "type": "boolean",
+            "description": "Si el usuario ya calificó el juego."
+          },
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 85
+          },
+          "ratedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "rated"
+        ]
+      },
+      "RateGameDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 85
+          }
+        },
+        "required": [
+          "score"
         ]
       }
     }
