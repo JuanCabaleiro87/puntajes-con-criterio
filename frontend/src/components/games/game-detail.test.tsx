@@ -1,6 +1,9 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { gameDetail } from '@/test/fixtures/games';
+import { passedQuiz } from '@/test/fixtures/quiz';
+import { myRatingHandler, notRated, RATING_URL, rated } from '@/test/fixtures/rating';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { sessionHandler } from '@/test/session';
@@ -63,6 +66,27 @@ describe('GameDetail', () => {
     renderWithProviders(<GameDetail id={game.id} />);
 
     expect(await screen.findByText('64 / 100 · 1 calificación')).toBeInTheDocument();
+  });
+
+  it('al calificar, el promedio del detalle se actualiza sin recargar', async () => {
+    const user = userEvent.setup();
+    let game = gameDetail({ name: 'Celeste' });
+    server.use(
+      sessionHandler('USER'),
+      myRatingHandler(notRated()),
+      http.get('/api/games/:gameId/quiz', () => HttpResponse.json(passedQuiz())),
+      http.get(GAME_URL, () => HttpResponse.json(game)),
+      http.post(RATING_URL, () => {
+        game = { ...game, averageScore: 50, ratingCount: 1 };
+        return HttpResponse.json(rated(50), { status: 201 });
+      }),
+    );
+    renderWithProviders(<GameDetail id={game.id} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Calificar' }));
+    await user.click(await screen.findByRole('button', { name: 'Calificar con 50' }));
+
+    expect(await screen.findByText('50 / 100 · 1 calificación')).toBeInTheDocument();
   });
 
   it('muestra "no encontrado" si el juego no existe', async () => {
