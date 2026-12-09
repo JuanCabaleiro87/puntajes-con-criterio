@@ -15,18 +15,37 @@ export async function userIdOf(testApp: TestApp, cookie: string): Promise<string
   return (response.body as { id: string }).id;
 }
 
-/** Deja aprobado el quiz del usuario en el juego, sin pasar por la API. */
-export async function passQuiz(prisma: PrismaService, userId: string, gameId: string) {
-  const finishedAt = new Date('2026-12-01T12:00:00Z');
+/** Guarda un intento de quiz terminado (o en curso) del usuario en el juego, sin pasar por la API. */
+export async function insertQuizAttempt(
+  prisma: PrismaService,
+  { userId, gameId, status, finishedAt }: InsertQuizAttempt,
+) {
   await prisma.quizAttempt.create({
     data: {
       userId,
       gameId,
-      status: QuizStatus.PASSED,
+      status,
       currentPosition: QUIZ_LENGTH,
       startedAt: finishedAt,
-      finishedAt,
+      finishedAt: status === QuizStatus.IN_PROGRESS ? null : finishedAt,
     },
+  });
+}
+
+interface InsertQuizAttempt {
+  userId: string;
+  gameId: string;
+  status: QuizStatus;
+  finishedAt: Date;
+}
+
+/** Deja aprobado el quiz del usuario en el juego, sin pasar por la API. */
+export function passQuiz(prisma: PrismaService, userId: string, gameId: string) {
+  return insertQuizAttempt(prisma, {
+    userId,
+    gameId,
+    status: QuizStatus.PASSED,
+    finishedAt: new Date('2026-12-01T12:00:00Z'),
   });
 }
 

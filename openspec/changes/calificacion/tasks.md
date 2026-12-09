@@ -10,7 +10,7 @@
 
 ## 2. API de calificación (backend)
 
-- [ ] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/rating`, y en verde el módulo `ratings` con su controller, `MyRatingDto` y el servicio. Casos:
+- [x] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/rating`, y en verde el módulo `ratings` con su controller, `MyRatingDto` y el servicio. Casos:
   - Sin sesión, 401.
   - Sin calificación, `rated: false`.
   - Con una calificación cargada en la base, el puntaje y la fecha.
