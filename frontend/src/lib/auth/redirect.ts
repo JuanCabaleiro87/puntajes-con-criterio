@@ -16,12 +16,18 @@ function isAdminPath(path: string): boolean {
   return path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`);
 }
 
+/** La página del quiz de un juego: `/juegos/<id>/quiz`. */
+const QUIZ_PATH = /^\/juegos\/[^/]+\/quiz$/;
+
+const loginWithNext = (path: string) => `${LOGIN_PATH}?next=${encodeURIComponent(path)}`;
+
 /** Adónde redirigir a quien pide `path`, o null si puede pasar. */
 export function resolveRedirect(path: string, session: Session): string | null {
   if (isAdminPath(path)) {
-    if (!session) return `${LOGIN_PATH}?next=${encodeURIComponent(path)}`;
+    if (!session) return loginWithNext(path);
     return session.role === 'ADMIN' ? null : HOME_PATH;
   }
+  if (QUIZ_PATH.test(path)) return session ? null : loginWithNext(path);
   if (session && GUEST_ONLY_PATHS.has(path)) return HOME_PATH;
   return null;
 }

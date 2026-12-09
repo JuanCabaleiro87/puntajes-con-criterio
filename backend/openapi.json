@@ -662,6 +662,128 @@
           "administración de juegos"
         ]
       }
+    },
+    "/api/games/{gameId}/quiz": {
+      "get": {
+        "operationId": "QuizController_state",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado del quiz del usuario en el juego.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizStateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "quiz"
+        ]
+      },
+      "post": {
+        "operationId": "QuizController_start",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empieza el quiz si está disponible, o devuelve el estado actual: la pregunta en curso, aprobado o en cooldown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizStateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "quiz"
+        ]
+      }
+    },
+    "/api/games/{gameId}/quiz/answers": {
+      "post": {
+        "operationId": "QuizController_answer",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerQuizDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La siguiente pregunta, el quiz aprobado o el cooldown si la respuesta fue incorrecta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Posición u opción inválidas."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          },
+          "409": {
+            "description": "No hay un quiz en curso, o esa no es la pregunta actual (por ejemplo, un doble envío)."
+          }
+        },
+        "tags": [
+          "quiz"
+        ]
+      }
     }
   },
   "info": {
@@ -1094,6 +1216,99 @@
           "options",
           "correctOption",
           "id"
+        ]
+      },
+      "QuizStatus": {
+        "type": "string",
+        "enum": [
+          "AVAILABLE",
+          "IN_PROGRESS",
+          "PASSED",
+          "COOLDOWN"
+        ]
+      },
+      "QuizQuestionDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "example": 1,
+            "description": "Posición de la pregunta en el quiz (1 a 3)."
+          },
+          "total": {
+            "type": "number",
+            "example": 3
+          },
+          "text": {
+            "type": "string",
+            "example": "¿Cómo se llama el protagonista?"
+          },
+          "options": {
+            "description": "Las 4 opciones, en el orden mezclado del sorteo.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "position",
+          "total",
+          "text",
+          "options"
+        ]
+      },
+      "QuizStateDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuizStatus"
+              }
+            ]
+          },
+          "question": {
+            "description": "Solo en IN_PROGRESS: la pregunta que toca responder.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuizQuestionDto"
+              }
+            ]
+          },
+          "retryAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Solo en COOLDOWN: desde cuándo puede volver a intentarlo."
+          },
+          "questionsChanged": {
+            "type": "boolean",
+            "description": "Solo en AVAILABLE: se descartó un quiz en curso porque borraron o editaron sus preguntas."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AnswerQuizDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "Posición de la pregunta que se responde: evita que un doble envío cuente para la siguiente."
+          },
+          "option": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Índice de la opción elegida, en el orden en que se mostraron."
+          }
+        },
+        "required": [
+          "position",
+          "option"
         ]
       }
     }

@@ -20,6 +20,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 
 - El primer administrador se crea con el **seed**. No hay pantalla para crear admins.
 - Los usuarios se registran solo con **usuario y contraseña**, sin validación de mail (MVP).
+- Para calificar, el administrador se comporta como un **usuario común**: responde el quiz igual que todos, y su reseña o su calificación atípica también quedan en revisión. Ningún admin puede revisar **sus propias** reseñas ni calificaciones atípicas: las decide otro admin.
 
 ## 3. Reglas de negocio
 
@@ -45,7 +46,14 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - RN-05: Las preguntas se muestran **de una en una**. No se revela la siguiente hasta responder la actual. El backend entrega una pregunta por vez y nunca envía al cliente las siguientes ni la respuesta correcta antes de validar. El progreso del quiz (las 3 preguntas sorteadas y la pregunta actual) se guarda en el backend: si el usuario recarga la pestaña o vuelve más tarde, **retoma en la misma pregunta**, sin un nuevo sorteo.
 - RN-06: Si el usuario acierta las 3, se habilita calificar y escribir una reseña.
 - RN-07: Fallar **una sola pregunta** da el quiz por fallado de inmediato. Las preguntas que faltaban no se muestran (así no se filtra el banco de preguntas).
-- RN-08: Tras un quiz fallado, el usuario no puede volver a intentar **ese juego** hasta que pase **una semana**. Se le muestra un mensaje de humor que lo manda a terminar el juego. El cooldown es por usuario y por juego: no le impide calificar otros juegos.
+- RN-08: Tras un quiz fallado, el usuario no puede volver a intentar **ese juego** hasta que pasen **7 días exactos** desde el fallo. Se le muestra un mensaje de humor que lo manda a terminar el juego y le dice **desde cuándo** puede volver a intentarlo. Si vuelve antes de que se cumpla el plazo, ve un mensaje parecido con la misma fecha. El cooldown es por usuario y por juego: no le impide calificar otros juegos.
+- Al fallar no se muestra la respuesta correcta (se lo manda a jugar el juego).
+- Las 4 opciones de cada pregunta se muestran en un **orden mezclado** en cada sorteo.
+- Un quiz aprobado **no vence**: si el usuario sale sin calificar, puede volver después y calificar sin responder de nuevo.
+- El quiz exige sesión. Sin sesión, el detalle del juego invita a iniciarla, y después de iniciar sesión desde ahí el usuario vuelve a la página de ese juego.
+- Si el admin **borra o edita** una pregunta que forma parte de un quiz **en curso** (aunque el usuario ya la haya respondido), ese quiz se descarta sin penalidad: se comprueba al traer la siguiente pregunta, se le avisa al usuario con humor que el juego se editó mientras respondía, y empieza con un sorteo nuevo sin esperar.
+- Con el quiz aprobado y mientras no exista la calificación (cambio 5), el detalle del juego lo muestra como "en espera de calificación".
+- Si el juego se da de baja con un quiz en curso, el quiz deja de estar disponible, igual que el juego.
 
 **Calificación y reseñas**
 
@@ -146,6 +154,5 @@ Un cambio por vez, en este orden. Cada uno con su especificación, tests primero
 
 ## 8. Pendientes por definir
 
-- Si el administrador también tiene que pasar el quiz para calificar, y si sus calificaciones atípicas también se revisan.
 - Versiones exactas de las dependencias (instalar las vigentes al arrancar).
 - Hosting para la demo.

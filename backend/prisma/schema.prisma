@@ -21,6 +21,7 @@ model User {
   passwordHash String
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
+  quizAttempts QuizAttempt[]
 
   @@map("users")
 }
@@ -56,6 +57,7 @@ model Game {
   genres         Genre[]
   platforms      Platform[]
   questions      Question[]
+  quizAttempts   QuizAttempt[]
 
   @@unique([normalizedName, year], where: { deletedAt: null })
   @@index([normalizedName])
@@ -71,8 +73,57 @@ model Question {
   options       String[] @db.VarChar(150)
   /// Índice (0 a 3) de la opción correcta dentro de `options`.
   correctOption Int
+  /// Sube con cada edición: un quiz en curso que sorteó otra versión se descarta.
+  version       Int      @default(1)
   createdAt     DateTime @default(now())
+  quizQuestions QuizAttemptQuestion[]
 
   @@index([gameId])
   @@map("questions")
+}
+
+enum QuizStatus {
+  IN_PROGRESS
+  PASSED
+  FAILED
+  /// Se descartó sin penalidad porque cambió alguna de sus preguntas.
+  DISCARDED
+}
+
+/// Un intento del quiz de un usuario en un juego. Las fechas salen del Clock inyectado.
+model QuizAttempt {
+  id              String                @id @default(uuid()) @db.Uuid
+  userId          String                @db.Uuid
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId          String                @db.Uuid
+  game            Game                  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  status          QuizStatus
+  /// La pregunta que toca responder (1 a 3).
+  currentPosition Int
+  startedAt       DateTime
+  finishedAt      DateTime?
+  questions       QuizAttemptQuestion[]
+
+  /// A lo sumo un quiz en curso por usuario y juego.
+  @@unique([userId, gameId], where: { status: "IN_PROGRESS" })
+  @@index([userId, gameId])
+  @@map("quiz_attempts")
+}
+
+/// Una de las 3 preguntas sorteadas de un intento, con el orden en que se muestran sus opciones.
+model QuizAttemptQuestion {
+  attemptId       String      @db.Uuid
+  attempt         QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  position        Int
+  /// Nulo si el admin borró la pregunta: el intento en curso se descarta al leerlo.
+  questionId      String?     @db.Uuid
+  question        Question?   @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  /// La versión de la pregunta al momento del sorteo.
+  questionVersion Int
+  /// optionOrder[i] es el índice original de la opción que se muestra en la posición i.
+  optionOrder     Int[]
+
+  @@id([attemptId, position])
+  @@index([questionId])
+  @@map("quiz_attempt_questions")
 }

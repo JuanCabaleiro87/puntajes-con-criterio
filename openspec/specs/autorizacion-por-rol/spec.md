@@ -65,7 +65,13 @@ El seed SHALL crear un administrador y un usuario común con las credenciales de
 
 ### Requirement: Protección de páginas en el frontend
 
-El frontend SHALL redirigir a la pantalla de inicio de sesión a quien entra sin sesión a una página que la exige, y a la página inicial a quien entra sin rol `ADMIN` a una página de administración. Con la sesión iniciada, MUST redirigir a la página inicial a quien entra a las pantallas de registro o inicio de sesión. La página inicial y el detalle de un juego se ven sin sesión.
+El frontend SHALL redirigir:
+
+- A la pantalla de inicio de sesión, a quien entra sin sesión a una página que la exige: la administración y el quiz de un juego.
+- A la página inicial, a quien entra sin rol `ADMIN` a una página de administración.
+- A la página inicial, a quien entra con la sesión iniciada a las pantallas de registro o inicio de sesión.
+
+La página inicial y el detalle de un juego se ven sin sesión.
 
 #### Scenario: Página de administración sin sesión
 
@@ -85,4 +91,14 @@ El frontend SHALL redirigir a la pantalla de inicio de sesión a quien entra sin
 #### Scenario: Catálogo sin sesión
 
 - **WHEN** alguien sin sesión abre la página inicial o el detalle de un juego
+- **THEN** ve la página sin ser redirigido
+
+#### Scenario: Quiz sin sesión
+
+- **WHEN** alguien sin sesión abre la página del quiz de un juego
+- **THEN** se lo redirige a `/ingresar` y, al iniciar sesión, vuelve a la página del quiz
+
+#### Scenario: Quiz con rol USER
+
+- **WHEN** un usuario con rol `USER` abre la página del quiz de un juego
 - **THEN** ve la página sin ser redirigido

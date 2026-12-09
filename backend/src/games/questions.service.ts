@@ -35,7 +35,8 @@ export class QuestionsService {
     const [question] = isUUID(questionId)
       ? await this.prisma.question.updateManyAndReturn({
           where: { id: questionId, gameId },
-          data: this.columns(input),
+          // La versión nueva descarta los quiz en curso que sortearon esta pregunta.
+          data: { ...this.columns(input), version: { increment: 1 } },
         })
       : [];
     if (!question) throw new NotFoundException(QUESTION_NOT_FOUND);

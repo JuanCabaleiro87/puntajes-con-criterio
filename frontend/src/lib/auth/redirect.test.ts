@@ -33,6 +33,18 @@ describe('resolveRedirect', () => {
     expect(resolveRedirect(path, noSession)).toBeNull();
   });
 
+  const quizPath = '/juegos/5107682c-aed7-4480-9df6-c93a846d1546/quiz';
+
+  it('sin sesión, el quiz de un juego manda a ingresar y recuerda adónde volver', () => {
+    expect(resolveRedirect(quizPath, noSession)).toBe(
+      `/ingresar?next=${encodeURIComponent(quizPath)}`,
+    );
+  });
+
+  it.each([user, admin])('con sesión (%o), el quiz de un juego pasa', (session) => {
+    expect(resolveRedirect(quizPath, session)).toBeNull();
+  });
+
   it('una ruta que empieza igual pero no es de administración pasa', () => {
     expect(resolveRedirect('/administrar-cuenta', noSession)).toBeNull();
   });
