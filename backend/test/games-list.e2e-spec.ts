@@ -46,7 +46,7 @@ describe('Listado público de juegos (e2e)', () => {
     const body = response.body as GamePage;
     expect(body).toMatchObject({ total: 25, page: 1, pageSize: 20 });
     expect(body.items).toHaveLength(20);
-    expect(body.items[0]).toMatchObject({ name: 'Juego 01', averageScore: null });
+    expect(body.items[0]).toMatchObject({ name: 'Juego 01', averageScore: null, ratingCount: 0 });
   });
 
   it('devuelve la página y el tamaño pedidos', async () => {

@@ -53,4 +53,16 @@ describe('Calificaciones con pedidos simultáneos (e2e)', () => {
     expect(rejected[0].reason).toBeInstanceOf(ConflictException);
     expect(await testApp.prisma.rating.count({ where: { gameId } })).toBe(1);
   });
+
+  it('dos usuarios que califican a la vez entran los dos al promedio', async () => {
+    const [first, second] = [await userReadyToRate(), await userReadyToRate()];
+
+    await Promise.all([
+      ratings.rate(first, gameId, { score: 60 }),
+      ratings.rate(second, gameId, { score: 90 }),
+    ]);
+
+    const game = await testApp.prisma.game.findUniqueOrThrow({ where: { id: gameId } });
+    expect(game).toMatchObject({ averageScore: 75, ratingCount: 2 });
+  });
 });

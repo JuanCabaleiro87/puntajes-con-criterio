@@ -20,7 +20,7 @@
   - Puntajes 1 y 100 válidos; 0, 101, 50.5 y un texto, 400.
   - Sin quiz, con el quiz en curso o en cooldown, 403 sin registrar nada.
   - Juego dado de baja, 404.
-- [ ] 2.3 TDD: e2e en rojo de la unicidad, y en verde la traducción del P2002 a 409:
+- [x] 2.3 TDD: e2e en rojo de la unicidad, y en verde la traducción del P2002 a 409:
   - Un segundo intento responde 409 y deja la primera calificación intacta.
   - Dos pedidos simultáneos del mismo usuario: uno 201, el otro 409, y una sola fila.
 - [ ] 2.4 TDD: e2e en rojo del promedio, y en verde el recálculo en la transacción, con la fila del juego bloqueada y `averageScore` y `ratingCount` en `GameSummaryDto.from`:
