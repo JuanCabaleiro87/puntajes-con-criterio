@@ -8,7 +8,7 @@
   - Sumar las tablas nuevas al helper de vaciado de la base.
   - Verificar que se aplica en `puntajes` y `puntajes_test`, que `prisma migrate diff` no muestra diferencias y que los e2e existentes siguen en verde.
 - [x] 1.2 TDD: un test e2e en rojo para que editar una pregunta desde la administración incremente su `version`, y el `increment` en `QuestionsService.update` en verde.
-- [ ] 1.3 TDD: tests unitarios de `SequenceRandom` (devuelve la secuencia y falla si un valor no entra en el rango) en rojo. Después, en verde, el `RandomModule` global con `Random`, `CryptoRandom` (sobre `crypto.randomInt`) y `SequenceRandom`.
+- [x] 1.3 TDD: tests unitarios de `SequenceRandom` (devuelve la secuencia y falla si un valor no entra en el rango) en rojo. Después, en verde, el `RandomModule` global con `Random`, `CryptoRandom` (sobre `crypto.randomInt`) y `SequenceRandom`.
 - [ ] 1.4 Extender `createTestApp` con `random` y con `clock`, y agregar `AdjustableClock` (con `set(date)`) al lado de `FixedClock`. Verificar con un test unitario de `AdjustableClock` y con los e2e existentes en verde.
 
 ## 2. Reglas puras del quiz
