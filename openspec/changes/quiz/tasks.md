@@ -33,7 +33,7 @@
   - 404 si el juego no existe, si el id no es un UUID o si el juego está dado de baja.
   - `AVAILABLE` para quien nunca lo intentó.
   - Un admin recibe lo mismo que un usuario.
-- [ ] 3.2 TDD: tests e2e de empezar y retomar en rojo, y `POST /api/games/:gameId/quiz` con el sorteo persistido en verde. Casos:
+- [x] 3.2 TDD: tests e2e de empezar y retomar en rojo, y `POST /api/games/:gameId/quiz` con el sorteo persistido en verde. Casos:
   - El `POST` responde 401 sin sesión y 404 con un juego inexistente o dado de baja.
   - Con `SequenceRandom`, `POST` devuelve la pregunta 1 de 3 esperada, con las opciones en el orden mezclado esperado.
   - Ni la respuesta ni el GET incluyen `correctOption` ni datos de las otras preguntas sorteadas.

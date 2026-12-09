@@ -5,11 +5,11 @@ export const quizPath = (gameId: string) => `/api/games/${gameId}/quiz`;
 export const answersPath = (gameId: string) => `${quizPath(gameId)}/answers`;
 
 /**
- * Elige del banco las posiciones 4, 0 y 2 (con 5 preguntas). La primera muestra sus opciones
+ * Con 5 preguntas, el azar [4, 0, 2] elige del banco las posiciones 4, 1 y 0. La primera muestra sus opciones
  * invertidas, la segunda en el orden original y la tercera como [3, 0, 2, 1].
  */
 export const FIVE_QUESTION_DRAW = [4, 0, 2, 0, 1, 1, 3, 2, 1, 1, 2, 0];
-export const FIVE_QUESTION_DRAW_PICKS = [4, 0, 2];
+export const FIVE_QUESTION_DRAW_PICKS = [4, 1, 0];
 export const FIVE_QUESTION_DRAW_ORDERS = [
   [3, 2, 1, 0],
   [0, 1, 2, 3],

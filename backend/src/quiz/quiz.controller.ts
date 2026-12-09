@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -22,5 +22,18 @@ export class QuizController {
   @ApiNotFoundResponse({ description: 'El juego no existe o fue dado de baja.' })
   state(@CurrentUser() user: User, @Param('gameId') gameId: string): Promise<QuizStateDto> {
     return this.quiz.state(user.id, gameId);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: QuizStateDto,
+    description:
+      'Empieza el quiz si está disponible, o devuelve el estado actual: la pregunta en curso, aprobado o en cooldown.',
+  })
+  @ApiUnauthorizedResponse({ description: 'Sin sesión.' })
+  @ApiNotFoundResponse({ description: 'El juego no existe o fue dado de baja.' })
+  start(@CurrentUser() user: User, @Param('gameId') gameId: string): Promise<QuizStateDto> {
+    return this.quiz.start(user.id, gameId);
   }
 }
