@@ -1,6 +1,6 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { isUUID } from 'class-validator';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Clock } from '../clock/clock.js';
+import { assertActiveGame } from '../games/active-game.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,7 +10,6 @@ import { QuizStateDto } from './dto/quiz-state.dto.js';
 import { drawQuiz, isCorrect, QUIZ_LENGTH } from './quiz-rules.js';
 import { type AttemptSnapshot, type QuizState, resolveQuizState } from './quiz-state.js';
 
-const GAME_NOT_FOUND = 'No existe ese juego.';
 const NO_QUIZ_IN_PROGRESS = 'No tenés un quiz en curso en este juego.';
 const NOT_CURRENT_QUESTION = 'Esa no es la pregunta que te toca responder.';
 
@@ -36,7 +35,7 @@ export class QuizService {
 
   /** El estado del quiz del usuario en el juego, sin modificar nada. */
   async state(userId: string, gameId: string): Promise<QuizStateDto> {
-    await this.assertActiveGame(gameId);
+    await assertActiveGame(this.prisma, gameId);
     const attempts = await this.attemptsOf(userId, gameId);
     return this.toDto(resolveQuizState(attempts, this.clock.now()));
   }
@@ -47,7 +46,7 @@ export class QuizService {
    * solo lo informa, sin crear nada.
    */
   async start(userId: string, gameId: string): Promise<QuizStateDto> {
-    await this.assertActiveGame(gameId);
+    await assertActiveGame(this.prisma, gameId);
     const now = this.clock.now();
     const state = resolveQuizState(await this.attemptsOf(userId, gameId), now);
     if (state.status !== 'AVAILABLE') return this.toDto(state);
@@ -97,7 +96,7 @@ export class QuizService {
 
   /** Valida la respuesta a la pregunta actual y avanza el quiz. */
   async answer(userId: string, gameId: string, input: AnswerQuizDto): Promise<QuizStateDto> {
-    await this.assertActiveGame(gameId);
+    await assertActiveGame(this.prisma, gameId);
     const now = this.clock.now();
     const state = resolveQuizState(await this.attemptsOf(userId, gameId), now);
     if (state.status === 'AVAILABLE' && state.changedAttempt) {
@@ -195,12 +194,5 @@ export class QuizService {
       text,
       options: drawn.optionOrder.map((index) => options[index]),
     };
-  }
-
-  private async assertActiveGame(gameId: string): Promise<void> {
-    const exists =
-      isUUID(gameId) &&
-      (await this.prisma.game.count({ where: { id: gameId, deletedAt: null } })) > 0;
-    if (!exists) throw new NotFoundException(GAME_NOT_FOUND);
   }
 }
