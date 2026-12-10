@@ -159,17 +159,17 @@ Como la calificación no se puede cambiar, al enviarla el frontend SHALL pedir c
 
 ### Requirement: El detalle después de calificar
 
-Con la calificación propia registrada, la sección para calificar del detalle SHALL mostrar el puntaje que el usuario le dio, con su texto descriptivo, y un botón para volver al catálogo. Al calificar, el promedio y la cantidad de calificaciones del detalle MUST actualizarse sin recargar la página.
+Con la calificación propia registrada, la sección para calificar del detalle SHALL mostrar el puntaje que el usuario le dio, con su texto descriptivo, y un botón para volver al catálogo. Debajo MUST mostrar el estado de la reseña propia, o la invitación a escribirla. Al calificar, el promedio y la cantidad de calificaciones del detalle MUST actualizarse sin recargar la página.
 
 #### Scenario: Recién calificado
 
 - **WHEN** el usuario confirma la calificación 85
-- **THEN** la sección dice que ya calificó el juego con 85 · "¡Juegazo!", ofrece volver al catálogo y el promedio del detalle incluye su puntaje
+- **THEN** la sección dice que ya calificó el juego con 85 · "¡Juegazo!", ofrece volver al catálogo, invita a dejar una reseña y el promedio del detalle incluye su puntaje
 
 #### Scenario: Volver otro día
 
 - **WHEN** un usuario que calificó un juego vuelve a abrir su detalle
-- **THEN** ve su calificación en lugar del formulario o del estado del quiz
+- **THEN** ve su calificación y el estado de su reseña en lugar del formulario o del estado del quiz
 
 #### Scenario: Calificación rechazada por el servidor
 

@@ -46,12 +46,12 @@ Las rutas de administración SHALL exigir el rol `ADMIN`, leído de la base en c
 
 ### Requirement: Primer administrador por seed
 
-El seed SHALL crear un administrador y un usuario común con las credenciales de las variables de entorno, y MUST poder ejecutarse más de una vez sin duplicarlos. La aplicación MUST NOT ofrecer ninguna forma de crear administradores.
+El seed SHALL crear dos administradores y un usuario común con las credenciales de las variables de entorno, y MUST poder ejecutarse más de una vez sin duplicarlos. Hay dos administradores para que uno pueda revisar lo que el otro no puede decidir sobre sí mismo. La aplicación MUST NOT ofrecer ninguna forma de crear administradores.
 
 #### Scenario: Seed en una base vacía
 
 - **WHEN** se ejecuta el seed con las variables de entorno definidas
-- **THEN** existen el administrador y el usuario común, y ambos pueden iniciar sesión
+- **THEN** existen los dos administradores y el usuario común, y los tres pueden iniciar sesión
 
 #### Scenario: Seed repetido
 

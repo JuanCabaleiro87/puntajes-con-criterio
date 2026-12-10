@@ -88,7 +88,7 @@
   - la decisión con `updateMany` condicional;
   - que nadie decide sobre lo propio;
   - que el seed necesita `SEED_ADMIN2_*`.
-- [ ] 6.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [x] 6.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Calificar y escribir una reseña.
   - Moderarla con el otro admin: rechazarla con un motivo y verlo con "Ver motivo".
   - Corregirla y que la aprueben.
