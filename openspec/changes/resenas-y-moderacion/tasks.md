@@ -33,7 +33,7 @@
   - Solo las aprobadas, de la aprobada más recientemente a la más vieja, con usuario, puntaje, texto y `approvedAt`.
   - De a 10, con el total; la página 2 con 12 aprobadas trae 2.
   - Juego dado de baja, 404.
-- [ ] 3.2 TDD: e2e en rojo de `GET /api/admin/reviews/pending`, y en verde el listado. Casos:
+- [x] 3.2 TDD: e2e en rojo de `GET /api/admin/reviews/pending`, y en verde el listado. Casos:
   - 401 sin sesión y 403 con rol `USER`.
   - De la más vieja a la más nueva, con el juego, el autor, el puntaje, el texto y el total.
   - Sin las de juegos dados de baja.
