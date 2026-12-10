@@ -82,7 +82,7 @@
 
 ## 6. Documentación y cierre
 
-- [ ] 6.1 Revisar que el brief refleja lo implementado. En CLAUDE.md, anotar:
+- [x] 6.1 Revisar que el brief refleja lo implementado. En CLAUDE.md, anotar:
   - que las reseñas viven en `backend/src/reviews/`, ligadas a la calificación;
   - el índice único de la reseña vigente;
   - la decisión con `updateMany` condicional;
