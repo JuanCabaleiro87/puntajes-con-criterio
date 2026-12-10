@@ -5,7 +5,9 @@ import { ReviewStatus } from '../generated/prisma/client.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MyReviewDto } from './dto/my-review.dto.js';
+import type { PublicReviewPageDto } from './dto/public-review.dto.js';
 import type { WriteReviewDto } from './dto/write-review.dto.js';
+import { REVIEWS_PAGE_SIZE } from './review-rules.js';
 
 const ALREADY_REVIEWED = 'Ya tenés una reseña de este juego pendiente o publicada.';
 const NOT_RATED = 'Primero calificá el juego: la reseña acompaña a tu puntaje.';
@@ -53,5 +55,30 @@ export class ReviewsService {
       if (isUniqueViolation(error)) throw new ConflictException(ALREADY_REVIEWED);
       throw error;
     }
+  }
+
+  /** Las reseñas aprobadas del juego, de la aprobada más recientemente a la más vieja. */
+  async approved(gameId: string, page: number): Promise<PublicReviewPageDto> {
+    await assertActiveGame(this.prisma, gameId);
+    const where = { status: ReviewStatus.APPROVED, rating: { gameId } };
+    const [reviews, total] = await this.prisma.$transaction([
+      this.prisma.review.findMany({
+        where,
+        orderBy: [{ decidedAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * REVIEWS_PAGE_SIZE,
+        take: REVIEWS_PAGE_SIZE,
+        include: { rating: { select: { score: true, user: { select: { username: true } } } } },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+    const items = reviews.map((review) => ({
+      id: review.id,
+      username: review.rating.user.username,
+      score: review.rating.score,
+      text: review.text,
+      // Una reseña aprobada siempre tiene la fecha de la decisión.
+      approvedAt: (review.decidedAt ?? review.createdAt).toISOString(),
+    }));
+    return { items, total, page, pageSize: REVIEWS_PAGE_SIZE };
   }
 }

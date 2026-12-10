@@ -21,10 +21,10 @@ interface InsertReview {
 export function insertReview(prisma: PrismaService, data: InsertReview) {
   return prisma.review.create({
     data: {
-      text: reviewText(),
-      status: ReviewStatus.PENDING,
-      createdAt: new Date('2026-12-03T12:00:00Z'),
       ...data,
+      text: data.text ?? reviewText(),
+      status: data.status ?? ReviewStatus.PENDING,
+      createdAt: data.createdAt ?? new Date('2026-12-03T12:00:00Z'),
     },
   });
 }
