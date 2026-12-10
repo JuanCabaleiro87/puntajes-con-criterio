@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
@@ -33,6 +34,7 @@ export class ReviewsController {
   @ApiBadRequestResponse({ description: 'El texto no tiene entre 10 y 1000 caracteres.' })
   @ApiUnauthorizedResponse({ description: 'Sin sesión.' })
   @ApiForbiddenResponse({ description: 'El usuario no calificó el juego.' })
+  @ApiConflictResponse({ description: 'Ya tiene una reseña pendiente o aprobada.' })
   @ApiNotFoundResponse({ description: 'El juego no existe o fue dado de baja.' })
   write(
     @CurrentUser() user: User,

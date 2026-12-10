@@ -21,7 +21,7 @@
   - Sin calificación, 403.
   - Texto de 10 y de 1000 caracteres, válido; " ok " y uno de 1001, 400. El texto se guarda sin los espacios de los extremos.
   - Juego dado de baja, 404.
-- [ ] 2.3 TDD: e2e en rojo de la unicidad, y en verde la traducción del P2002 a 409:
+- [x] 2.3 TDD: e2e en rojo de la unicidad, y en verde la traducción del P2002 a 409:
   - Con una pendiente o una aprobada, 409.
   - Con la última rechazada, 201, y la rechazada sigue guardada.
   - Dos envíos simultáneos: uno 201, el otro 409.
