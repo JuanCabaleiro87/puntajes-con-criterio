@@ -66,7 +66,11 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Como la calificación no se puede editar, antes de enviarla se pide confirmación.
 - Después de calificar, el detalle del juego muestra el puntaje propio con su texto (por ejemplo "le diste 85 · ¡Juegazo!") y un botón para volver al listado. Cuando exista la reseña, invita a escribirla.
 - El promedio público es un entero redondeado y se muestra con la cantidad de calificaciones publicadas, aunque sean menos de 5. Sin calificaciones dice "Sin calificaciones todavía". El texto descriptivo no se usa para el promedio.
-- Las reseñas aprobadas se listan en el detalle del juego, cada una con el puntaje de su autor al lado.
+- La reseña es texto plano de **10 a 1000 caracteres** (sin contar los espacios de los extremos) y no se edita. Tiene tres estados: **pendiente**, **aprobada** o **rechazada**.
+- El detalle del juego muestra el estado de la última reseña propia. Sin reseña, invita a escribirla: _"Ya calificaste este juego. Si querés, podés dejar una reseña, que quedará pendiente hasta que la apruebe un admin."_
+- Al rechazar, el admin escribe un **motivo obligatorio** (de 10 a 500 caracteres). El autor lo ve con un botón **"Ver motivo"**, que abre un modal, y puede escribir otra reseña, con el formulario precargado con el texto rechazado. No hay límite de intentos, pero cada usuario tiene como mucho una reseña pendiente o aprobada por juego. Las rechazadas quedan guardadas.
+- Las reseñas aprobadas se listan en el detalle del juego, de la aprobada más recientemente a la más vieja, de a 10 con un botón "Mostrar más". Cada una muestra el usuario, el puntaje de su autor con su texto descriptivo, la fecha y el texto.
+- La moderación (`/admin/resenas`) lista las pendientes de la más vieja a la más nueva, con el juego, el autor, el puntaje, la fecha y el texto. Las propias se ven, pero sin poder decidirlas. Las de juegos dados de baja no aparecen. La administración muestra un enlace con la cantidad de pendientes.
 
 **Anti review bombing**
 
@@ -95,6 +99,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - Notificaciones por mail.
 - Edición de calificaciones ya publicadas.
 - Perfiles, filtros y búsqueda avanzada.
+- Listado de las reseñas propias con su estado, sin tener que entrar a cada juego.
 - Al cargar un juego, avisar si ya hay juegos con un nombre parecido, para evitar duplicados.
 
 ## 5. Stack
@@ -127,7 +132,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - ESLint (con `sonarjs`), Prettier, typescript-eslint.
 - husky y lint-staged, con **GGA** enganchado como hook de commit.
 - Docker Compose con PostgreSQL, base separada para tests y `.env.example`.
-- Seed con un admin, un usuario común, y algunos juegos con sus preguntas.
+- Seed con dos admins (así uno puede revisar las reseñas del otro), un usuario común, y algunos juegos con sus preguntas.
 - GitHub Actions: lint y tests en cada push.
 - Publicación en un hosting gratuito cuando el proyecto esté funcionando.
 
