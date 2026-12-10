@@ -61,7 +61,7 @@
   - Rechazada, con "Ver motivo" que abre el modal con el motivo, y el formulario precargado.
   - Al enviar, pasa a pendiente sin recargar.
   - Actualizar los tests de la sección que ya existían.
-- [ ] 4.4 TDD: tests en rojo de `GameReviews`, y el componente en verde. Casos:
+- [x] 4.4 TDD: tests en rojo de `GameReviews`, y el componente en verde. Casos:
   - Usuario, "85 · ¡Juegazo!", fecha y texto.
   - Un texto con HTML se muestra literal, y los saltos de línea se respetan.
   - "Mostrar más" con 12 reseñas trae las que faltan y desaparece.
