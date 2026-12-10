@@ -1,11 +1,11 @@
 import request from 'supertest';
-import { Role } from '../src/generated/prisma/client.js';
+import { ReviewStatus, Role } from '../src/generated/prisma/client.js';
 import { createTestApp, type TestApp } from './utils/app.js';
 import { signInAs } from './utils/auth.js';
 import { type CatalogOptions, createCatalogOptions, insertGame } from './utils/catalog.js';
 import { resetDatabase } from './utils/database.js';
 import { insertRating, userIdOf } from './utils/ratings.js';
-import { reviewPath, reviewText } from './utils/reviews.js';
+import { insertReview, reviewPath, reviewText } from './utils/reviews.js';
 
 const NOW = new Date('2026-12-10T15:00:00Z');
 
@@ -31,8 +31,8 @@ describe('Escribir una reseña (e2e)', () => {
     const cookie = await signInAs(testApp, role);
     const game = await insertGame(testApp.prisma, options, { name: 'Celeste' });
     const userId = await userIdOf(testApp, cookie);
-    await insertRating(testApp.prisma, { userId, gameId: game.id, score: 85 });
-    return { cookie, game };
+    const rating = await insertRating(testApp.prisma, { userId, gameId: game.id, score: 85 });
+    return { cookie, game, rating };
   }
 
   const write = (gameId: string, cookie: string, body: object) =>
@@ -110,5 +110,33 @@ describe('Escribir una reseña (e2e)', () => {
     await testApp.prisma.game.update({ where: { id: game.id }, data: { deletedAt: NOW } });
 
     await write(game.id, cookie, { text: reviewText() }).expect(404);
+  });
+
+  it.each([ReviewStatus.PENDING, ReviewStatus.APPROVED])(
+    'con una reseña %s, otra responde 409',
+    async (status) => {
+      const { cookie, game, rating } = await ratedGame();
+      await insertReview(testApp.prisma, { ratingId: rating.id, status });
+
+      await write(game.id, cookie, { text: reviewText(2) }).expect(409);
+
+      expect(await reviewsOf(game.id)).toHaveLength(1);
+    },
+  );
+
+  it('después de un rechazo puede escribir otra, y la rechazada queda guardada', async () => {
+    const { cookie, game, rating } = await ratedGame();
+    await insertReview(testApp.prisma, {
+      ratingId: rating.id,
+      status: ReviewStatus.REJECTED,
+      rejectionReason: 'Tiene spoilers del final.',
+    });
+
+    await write(game.id, cookie, { text: reviewText(2) }).expect(201);
+
+    const statuses = (await reviewsOf(game.id))
+      .map(({ status }) => status)
+      .sort((a, b) => a.localeCompare(b));
+    expect(statuses).toEqual([ReviewStatus.PENDING, ReviewStatus.REJECTED]);
   });
 });
