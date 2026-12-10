@@ -2,7 +2,7 @@
 
 ## 1. Base de datos y seed
 
-- [ ] 1.1 Crear el modelo y su migración:
+- [x] 1.1 Crear el modelo y su migración:
   - Agregar al schema el enum `ReviewStatus` (`PENDING`, `APPROVED`, `REJECTED`) y el modelo `Review`: `ratingId` con FK en `Cascade`, `text`, `status`, `rejectionReason?`, `createdAt`, `decidedAt?` y `decidedById?` con FK a `User` en `SetNull`.
   - El índice único parcial sobre `ratingId` para `PENDING` y `APPROVED`. Si `partialIndexes` no acepta el `IN`, escribirlo en SQL a mano en la migración y comentarlo en el schema.
   - Crear la migración `resenas` y sumar `"reviews"` al TRUNCATE de los tests.
