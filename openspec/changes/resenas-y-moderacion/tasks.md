@@ -16,7 +16,7 @@
   - Juego inexistente o dado de baja, 404.
   - Sin reseña, `NONE`.
   - Con reseñas cargadas en la base, la última por fecha, con su texto y, si fue rechazada, su motivo.
-- [ ] 2.2 TDD: e2e en rojo de `POST /api/games/:gameId/review`, y en verde el alta. Casos:
+- [x] 2.2 TDD: e2e en rojo de `POST /api/games/:gameId/review`, y en verde el alta. Casos:
   - Con calificación, 201 `PENDING` con la fecha del `Clock`; lo mismo para un admin.
   - Sin calificación, 403.
   - Texto de 10 y de 1000 caracteres, válido; " ok " y uno de 1001, 400. El texto se guarda sin los espacios de los extremos.
