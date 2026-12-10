@@ -11,7 +11,7 @@
 
 ## 2. Reseña propia (backend)
 
-- [ ] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/review`, y en verde el módulo `reviews`, `MyReviewDto`, las constantes de `review-rules.ts` y la lectura. Casos:
+- [x] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/review`, y en verde el módulo `reviews`, `MyReviewDto`, las constantes de `review-rules.ts` y la lectura. Casos:
   - Sin sesión, 401.
   - Juego inexistente o dado de baja, 404.
   - Sin reseña, `NONE`.
