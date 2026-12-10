@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ReviewStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { RejectReviewDto, ReviewDecisionDto } from './dto/decide-review.dto.js';
 import type { PendingReviewPageDto } from './dto/pending-review.dto.js';
 import { PENDING_PAGE_SIZE } from './review-rules.js';
 
@@ -40,5 +41,13 @@ export class ReviewModerationService {
       mine: rating.user.id === adminId,
     }));
     return { items, total, page, pageSize: PENDING_PAGE_SIZE };
+  }
+
+  approve(adminId: string, reviewId: string): Promise<ReviewDecisionDto> {
+    throw new Error(`Sin implementar: ${adminId} ${reviewId}`);
+  }
+
+  reject(adminId: string, reviewId: string, input: RejectReviewDto): Promise<ReviewDecisionDto> {
+    throw new Error(`Sin implementar: ${adminId} ${reviewId} ${input.reason}`);
   }
 }
