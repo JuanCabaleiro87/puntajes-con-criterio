@@ -55,7 +55,7 @@
   - Un texto de menos de 10 caracteres muestra un error y deshabilita el envío.
   - Precargado con un texto inicial.
   - Al enviar manda el texto, y un 409 muestra un toast.
-- [ ] 4.3 TDD: tests en rojo del estado de la reseña en la sección del detalle, y `MyReviewStatus` en verde dentro de `RatedMessage`. Casos:
+- [x] 4.3 TDD: tests en rojo del estado de la reseña en la sección del detalle, y `MyReviewStatus` en verde dentro de `RatedMessage`. Casos:
   - La invitación con el formulario.
   - Pendiente y aprobada.
   - Rechazada, con "Ver motivo" que abre el modal con el motivo, y el formulario precargado.

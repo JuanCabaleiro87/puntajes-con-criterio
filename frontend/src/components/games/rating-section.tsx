@@ -8,10 +8,11 @@ import { cooldownMessage } from '@/lib/quiz/quiz-messages';
 import { type QuizState, useQuizState } from '@/lib/quiz/use-quiz';
 import { scoreLabel } from '@/lib/rating/score-label';
 import { useMyRating } from '@/lib/rating/use-rating';
+import { MyReviewStatus } from './my-review-status';
 import { RatingForm } from './rating-form';
 
-/** La calificación propia, ya registrada: no se puede cambiar. */
-function RatedMessage({ score }: { score: number }) {
+/** La calificación propia, ya registrada (no se puede cambiar), y el estado de la reseña. */
+function RatedMessage({ gameId, score }: { gameId: string; score: number }) {
   return (
     <>
       <p>
@@ -20,6 +21,7 @@ function RatedMessage({ score }: { score: number }) {
       <Link href="/" className={buttonVariants({ variant: 'outline' })}>
         Volver al catálogo
       </Link>
+      <MyReviewStatus gameId={gameId} />
     </>
   );
 }
@@ -82,7 +84,7 @@ export function RatingSection({ gameId }: { gameId: string }) {
       </>
     );
   } else if (rating.data?.rated && rating.data.score !== undefined) {
-    content = <RatedMessage score={rating.data.score} />;
+    content = <RatedMessage gameId={gameId} score={rating.data.score} />;
   } else if (quiz.data) {
     content = <QuizStatus gameId={gameId} state={quiz.data} />;
   }
