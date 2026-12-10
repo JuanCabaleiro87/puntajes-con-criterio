@@ -21,15 +21,18 @@ interface ConfirmDialogProps {
   description: ReactNode;
   onConfirm: () => void;
   disabled?: boolean;
+  /** El estilo del botón que confirma: por defecto, el de una acción destructiva. */
+  confirmVariant?: 'default' | 'destructive';
 }
 
-/** Un botón que pide confirmación antes de una acción destructiva. */
+/** Un botón que pide confirmación antes de una acción sin vuelta atrás. */
 export function ConfirmDialog({
   actionLabel,
   title,
   description,
   onConfirm,
   disabled,
+  confirmVariant = 'destructive',
 }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
 
@@ -51,7 +54,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={confirm}>
+          <AlertDialogAction variant={confirmVariant} onClick={confirm}>
             {actionLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

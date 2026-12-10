@@ -70,7 +70,7 @@
 
 ## 5. Frontend de la moderación
 
-- [ ] 5.1 TDD: tests en rojo de `PendingReviewList`, y el componente en verde, con los hooks `usePendingReviews` y `useDecideReview`. Casos:
+- [x] 5.1 TDD: tests en rojo de `PendingReviewList`, y el componente en verde, con los hooks `usePendingReviews` y `useDecideReview`. Casos:
   - Cada reseña con el juego enlazado, el autor, el puntaje con su texto, la fecha y el texto.
   - Aprobar con confirmación.
   - Rechazar abre el diálogo, que no deja confirmar sin un motivo válido y después manda el motivo.
