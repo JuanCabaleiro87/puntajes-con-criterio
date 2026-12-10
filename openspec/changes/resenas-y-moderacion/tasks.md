@@ -28,7 +28,7 @@
 
 ## 3. Listado público y moderación (backend)
 
-- [ ] 3.1 TDD: e2e en rojo de `GET /api/games/:gameId/reviews`, y en verde el listado. Casos:
+- [x] 3.1 TDD: e2e en rojo de `GET /api/games/:gameId/reviews`, y en verde el listado. Casos:
   - Sin sesión.
   - Solo las aprobadas, de la aprobada más recientemente a la más vieja, con usuario, puntaje, texto y `approvedAt`.
   - De a 10, con el total; la página 2 con 12 aprobadas trae 2.
