@@ -28,3 +28,39 @@ export function insertReview(prisma: PrismaService, data: InsertReview) {
     },
   });
 }
+
+interface InsertReviewBy {
+  gameId: string;
+  username: string;
+  score: number;
+  status?: ReviewStatus;
+  text?: string;
+  createdAt?: Date;
+  decidedAt?: Date;
+}
+
+/**
+ * Crea un usuario con su calificación y su reseña en el juego, todo directo en la base.
+ * Devuelve la reseña. Útil para armar listados con varios autores.
+ */
+export async function insertReviewBy(prisma: PrismaService, data: InsertReviewBy) {
+  const user = await prisma.user.create({
+    data: { username: data.username, passwordHash: 'sin-uso-en-estos-tests' },
+  });
+  const rating = await prisma.rating.create({
+    data: {
+      userId: user.id,
+      gameId: data.gameId,
+      score: data.score,
+      status: 'PUBLISHED',
+      createdAt: new Date('2026-12-01T12:00:00Z'),
+    },
+  });
+  return insertReview(prisma, {
+    ratingId: rating.id,
+    text: data.text,
+    status: data.status,
+    createdAt: data.createdAt,
+    decidedAt: data.decidedAt,
+  });
+}
