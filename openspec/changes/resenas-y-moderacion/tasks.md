@@ -7,7 +7,7 @@
   - El índice único parcial sobre `ratingId` para `PENDING` y `APPROVED`. Si `partialIndexes` no acepta el `IN`, escribirlo en SQL a mano en la migración y comentarlo en el schema.
   - Crear la migración `resenas` y sumar `"reviews"` al TRUNCATE de los tests.
   - Verificar que `prisma migrate diff` no muestra diferencias y que los e2e existentes siguen en verde.
-- [ ] 1.2 TDD: e2e del seed en rojo, con las variables `SEED_ADMIN2_*`: crea los dos admins y el usuario, y falla si falta `SEED_ADMIN2_PASSWORD`. Después, en verde, la cuenta nueva en `SEED_ACCOUNTS`. Actualizar `backend/.env.example` y el README.
+- [x] 1.2 TDD: e2e del seed en rojo, con las variables `SEED_ADMIN2_*`: crea los dos admins y el usuario, y falla si falta `SEED_ADMIN2_PASSWORD`. Después, en verde, la cuenta nueva en `SEED_ACCOUNTS`. Actualizar `backend/.env.example` y el README.
 
 ## 2. Reseña propia (backend)
 
