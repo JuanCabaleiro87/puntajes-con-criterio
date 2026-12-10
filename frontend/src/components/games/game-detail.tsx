@@ -8,6 +8,7 @@ import { useGame } from '@/lib/games/use-games';
 import { AverageScore } from './average-score';
 import { GameImage } from './game-image';
 import { GameNotFound } from './game-not-found';
+import { GameReviews } from './game-reviews';
 import { RatingSection } from './rating-section';
 
 function OptionList({ title, items }: { title: string; items: { id: number; name: string }[] }) {
@@ -57,6 +58,7 @@ export function GameDetail({ id }: { id: string }) {
         <OptionList title="Géneros" items={game.genres} />
         <OptionList title="Plataformas" items={game.platforms} />
         <RatingSection gameId={game.id} />
+        <GameReviews gameId={game.id} />
       </div>
     </article>
   );

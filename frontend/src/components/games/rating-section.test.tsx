@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import type { QuizState } from '@/lib/quiz/use-quiz';
+import type { MyReview } from '@/lib/reviews/use-reviews';
 import { formatRetryAt } from '@/lib/quiz/format-retry-at';
 import {
   availableQuiz,
@@ -12,6 +13,15 @@ import {
   RETRY_AT,
 } from '@/test/fixtures/quiz';
 import { myRatingHandler, notRated, RATING_URL, rated } from '@/test/fixtures/rating';
+import {
+  MY_REVIEW_URL,
+  myReview,
+  myReviewHandler,
+  noReview,
+  REJECTION_REASON,
+  REVIEW_TEXT,
+} from '@/test/fixtures/reviews';
+import { fill } from '@/test/forms';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { sessionHandler } from '@/test/session';
@@ -27,6 +37,15 @@ function withQuizState(state: QuizState) {
     myRatingHandler(notRated()),
     http.get(QUIZ_URL, () => HttpResponse.json(state)),
   );
+}
+
+const INVITATION =
+  'Si querés, podés dejar una reseña, que quedará pendiente hasta que la apruebe un admin.';
+const PENDING = 'Tu reseña está esperando que un admin la lea.';
+
+/** Un usuario que ya calificó con 85, con la reseña dada. */
+function ratedWith(review: MyReview) {
+  server.use(sessionHandler('USER'), myRatingHandler(rated(85)), myReviewHandler(review));
 }
 
 describe('RatingSection', () => {
@@ -81,6 +100,7 @@ describe('RatingSection', () => {
     server.use(
       sessionHandler('USER'),
       myRatingHandler(rated(85)),
+      myReviewHandler(noReview()),
       http.get(QUIZ_URL, quizRequests),
     );
     renderWithProviders(<RatingSection gameId={GAME_ID} />);
@@ -96,7 +116,10 @@ describe('RatingSection', () => {
   it('al confirmar la calificación pasa a mostrarla', async () => {
     const user = userEvent.setup();
     withQuizState(passedQuiz());
-    server.use(http.post(RATING_URL, () => HttpResponse.json(rated(50), { status: 201 })));
+    server.use(
+      http.post(RATING_URL, () => HttpResponse.json(rated(50), { status: 201 })),
+      myReviewHandler(noReview()),
+    );
     renderWithProviders(<RatingSection gameId={GAME_ID} />);
 
     await user.click(await screen.findByRole('button', { name: 'Calificar' }));
@@ -105,6 +128,7 @@ describe('RatingSection', () => {
     expect(
       await screen.findByText('Ya calificaste este juego: le diste 50 · Jugable'),
     ).toBeInTheDocument();
+    expect(await screen.findByText(INVITATION)).toBeInTheDocument();
   });
 
   it('en cooldown lo manda a jugar y le dice desde cuándo puede volver', async () => {
@@ -116,5 +140,62 @@ describe('RatingSection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Andá a terminar el juego/)).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  describe('la reseña propia', () => {
+    it('sin reseña invita a escribirla, con el formulario vacío', async () => {
+      ratedWith(noReview());
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(await screen.findByText(INVITATION)).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Tu reseña' })).toHaveValue('');
+    });
+
+    it('pendiente avisa que espera a un admin, sin formulario', async () => {
+      ratedWith(myReview('PENDING'));
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(await screen.findByText(PENDING)).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Tu reseña' })).not.toBeInTheDocument();
+    });
+
+    it('aprobada avisa que está publicada', async () => {
+      ratedWith(myReview('APPROVED'));
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(await screen.findByText('Tu reseña está publicada.')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Tu reseña' })).not.toBeInTheDocument();
+    });
+
+    it('rechazada muestra el motivo en un modal y el formulario precargado', async () => {
+      const user = userEvent.setup();
+      ratedWith(myReview('REJECTED'));
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(await screen.findByText(/Un admin rechazó tu reseña/)).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Tu reseña' })).toHaveValue(REVIEW_TEXT);
+
+      await user.click(screen.getByRole('button', { name: 'Ver motivo' }));
+      const dialog = await screen.findByRole('alertdialog');
+      expect(within(dialog).getByText(REJECTION_REASON)).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
+    it('al enviarla pasa a pendiente sin recargar', async () => {
+      const user = userEvent.setup();
+      ratedWith(noReview());
+      server.use(
+        http.post(MY_REVIEW_URL, () => HttpResponse.json(myReview('PENDING'), { status: 201 })),
+      );
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      await fill(user, await screen.findByRole('textbox', { name: 'Tu reseña' }), REVIEW_TEXT);
+      await user.click(screen.getByRole('button', { name: 'Enviar reseña' }));
+
+      expect(await screen.findByText(PENDING)).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Tu reseña' })).not.toBeInTheDocument();
+    });
   });
 });

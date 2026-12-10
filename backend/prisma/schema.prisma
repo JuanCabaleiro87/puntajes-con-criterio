@@ -15,14 +15,16 @@ enum Role {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
+  id             String        @id @default(uuid()) @db.Uuid
   /// Siempre en minúsculas: la unicidad no distingue mayúsculas.
-  username     String        @unique @db.VarChar(20)
-  passwordHash String
-  role         Role          @default(USER)
-  createdAt    DateTime      @default(now())
-  quizAttempts QuizAttempt[]
-  ratings      Rating[]
+  username       String        @unique @db.VarChar(20)
+  passwordHash   String
+  role           Role          @default(USER)
+  createdAt      DateTime      @default(now())
+  quizAttempts   QuizAttempt[]
+  ratings        Rating[]
+  /// Reseñas que decidió como administrador.
+  decidedReviews Review[]
 
   @@map("users")
 }
@@ -149,8 +151,36 @@ model Rating {
   score     Int
   status    RatingStatus
   createdAt DateTime
+  reviews   Review[]
 
   @@unique([userId, gameId])
   @@index([gameId, status])
   @@map("ratings")
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// La reseña opcional de quien calificó un juego (RN-11). Las rechazadas quedan como historial.
+model Review {
+  id              String       @id @default(uuid()) @db.Uuid
+  ratingId        String       @db.Uuid
+  rating          Rating       @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  text            String       @db.VarChar(1000)
+  status          ReviewStatus
+  /// El motivo que escribió el admin al rechazarla; lo ve el autor.
+  rejectionReason String?      @db.VarChar(500)
+  createdAt       DateTime
+  decidedAt       DateTime?
+  decidedById     String?      @db.Uuid
+  decidedBy       User?        @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+
+  /// A lo sumo una reseña vigente (pendiente o aprobada) por calificación.
+  /// La condición va escrita como la normaliza Postgres; si no, `migrate diff` la ve distinta.
+  @@unique([ratingId], where: raw("(status = ANY (ARRAY['PENDING'::\"ReviewStatus\", 'APPROVED'::\"ReviewStatus\"]))"))
+  @@index([status, createdAt])
+  @@map("reviews")
 }

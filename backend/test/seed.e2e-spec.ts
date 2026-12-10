@@ -26,6 +26,8 @@ describe('Seed de usuarios (e2e)', () => {
   const seedEnv = (): SeedEnv => ({
     SEED_ADMIN_USERNAME: 'Admin',
     SEED_ADMIN_PASSWORD: faker.internet.password({ length: 12 }),
+    SEED_ADMIN2_USERNAME: 'admin2',
+    SEED_ADMIN2_PASSWORD: faker.internet.password({ length: 12 }),
     SEED_USER_USERNAME: 'jugador',
     SEED_USER_PASSWORD: faker.internet.password({ length: 12 }),
   });
@@ -33,14 +35,16 @@ describe('Seed de usuarios (e2e)', () => {
   const login = (username: string | undefined, password: string | undefined) =>
     request(testApp.server).post('/api/auth/login').send({ username, password });
 
-  it('crea el administrador y el usuario común, y los dos pueden iniciar sesión', async () => {
+  it('crea los dos administradores y el usuario común, y los tres pueden iniciar sesión', async () => {
     const env = seedEnv();
 
     await seedUsers(testApp.prisma, hasher, env);
 
     const admin = await login(env.SEED_ADMIN_USERNAME, env.SEED_ADMIN_PASSWORD).expect(200);
+    const admin2 = await login(env.SEED_ADMIN2_USERNAME, env.SEED_ADMIN2_PASSWORD).expect(200);
     const user = await login(env.SEED_USER_USERNAME, env.SEED_USER_PASSWORD).expect(200);
     expect(admin.body).toMatchObject({ username: 'admin', role: Role.ADMIN });
+    expect(admin2.body).toMatchObject({ username: 'admin2', role: Role.ADMIN });
     expect(user.body).toMatchObject({ username: 'jugador', role: Role.USER });
   });
 
@@ -50,12 +54,14 @@ describe('Seed de usuarios (e2e)', () => {
     await seedUsers(testApp.prisma, hasher, env);
     await seedUsers(testApp.prisma, hasher, env);
 
-    expect(await testApp.prisma.user.count()).toBe(2);
+    expect(await testApp.prisma.user.count()).toBe(3);
   });
 
   it.each([
     'SEED_ADMIN_USERNAME',
     'SEED_ADMIN_PASSWORD',
+    'SEED_ADMIN2_USERNAME',
+    'SEED_ADMIN2_PASSWORD',
     'SEED_USER_USERNAME',
     'SEED_USER_PASSWORD',
   ])('sin %s falla nombrando la variable y no crea ninguna cuenta', async (missing) => {

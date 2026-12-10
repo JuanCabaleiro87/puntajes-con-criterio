@@ -6,6 +6,8 @@ export type SeedEnv = Record<string, string | undefined>;
 
 const SEED_ACCOUNTS = [
   { role: Role.ADMIN, usernameVar: 'SEED_ADMIN_USERNAME', passwordVar: 'SEED_ADMIN_PASSWORD' },
+  // Un segundo admin: nadie modera lo propio, así que uno revisa las reseñas del otro.
+  { role: Role.ADMIN, usernameVar: 'SEED_ADMIN2_USERNAME', passwordVar: 'SEED_ADMIN2_PASSWORD' },
   { role: Role.USER, usernameVar: 'SEED_USER_USERNAME', passwordVar: 'SEED_USER_PASSWORD' },
 ] as const;
 
@@ -27,7 +29,7 @@ function readAccounts(env: SeedEnv) {
 }
 
 /**
- * Crea el administrador y el usuario común del seed a partir de las variables SEED_*.
+ * Crea los dos administradores y el usuario común del seed a partir de las variables SEED_*.
  * Es idempotente: si la cuenta ya existe, solo le asegura el rol y no toca la contraseña.
  */
 export async function seedUsers(

@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { gameDetail } from '@/test/fixtures/games';
 import { passedQuiz } from '@/test/fixtures/quiz';
 import { myRatingHandler, notRated, RATING_URL, rated } from '@/test/fixtures/rating';
+import { gameReviewsHandler, publicReview } from '@/test/fixtures/reviews';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
 import { sessionHandler } from '@/test/session';
@@ -13,8 +14,9 @@ const GAME_URL = '/api/games/:id';
 
 describe('GameDetail', () => {
   beforeEach(() => {
-    // La sección para calificar pregunta por la sesión: estos tests son sin sesión.
-    server.use(sessionHandler(null));
+    // La sección para calificar pregunta por la sesión: estos tests son sin sesión. Y el detalle
+    // pide las reseñas aprobadas: por defecto, ninguna.
+    server.use(sessionHandler(null), gameReviewsHandler([]));
   });
 
   it('muestra los datos públicos del juego', async () => {
@@ -108,5 +110,17 @@ describe('GameDetail', () => {
     renderWithProviders(<GameDetail id="cualquiera" />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos cargar el juego/);
+  });
+
+  it('lista las reseñas aprobadas debajo de la sección para calificar', async () => {
+    const game = gameDetail();
+    server.use(
+      http.get(GAME_URL, () => HttpResponse.json(game)),
+      gameReviewsHandler([publicReview(1, { username: 'jugador', score: 85 })]),
+    );
+    renderWithProviders(<GameDetail id={game.id} />);
+
+    const reviews = within(await screen.findByRole('list', { name: 'Reseñas' }));
+    expect(reviews.getByText('jugador')).toBeInTheDocument();
   });
 });
