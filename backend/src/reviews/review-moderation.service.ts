@@ -1,14 +1,32 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { isUUID } from 'class-validator';
+import { Clock } from '../clock/clock.js';
 import { ReviewStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { RejectReviewDto, ReviewDecisionDto } from './dto/decide-review.dto.js';
+import type {
+  RejectReviewDto,
+  ReviewDecision,
+  ReviewDecisionDto,
+} from './dto/decide-review.dto.js';
 import type { PendingReviewPageDto } from './dto/pending-review.dto.js';
 import { PENDING_PAGE_SIZE } from './review-rules.js';
+
+export const REVIEW_NOT_FOUND = 'No existe esa reseña.';
+export const OWN_REVIEW = 'Tu propia reseña la tiene que revisar otro admin.';
+export const ALREADY_DECIDED = 'Esa reseña ya fue decidida.';
 
 /** La moderación de reseñas (RN-12): solo la usan los administradores. */
 @Injectable()
 export class ReviewModerationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {}
 
   /** Las pendientes de juegos activos, de la más vieja a la más nueva. */
   async pending(adminId: string, page: number): Promise<PendingReviewPageDto> {
@@ -43,11 +61,40 @@ export class ReviewModerationService {
     return { items, total, page, pageSize: PENDING_PAGE_SIZE };
   }
 
+  /** Aprueba una pendiente: desde ahora aparece en el detalle del juego. */
   approve(adminId: string, reviewId: string): Promise<ReviewDecisionDto> {
-    throw new Error(`Sin implementar: ${adminId} ${reviewId}`);
+    return this.decide(adminId, reviewId, ReviewStatus.APPROVED);
   }
 
+  /** Rechaza una pendiente con un motivo que después ve el autor. */
   reject(adminId: string, reviewId: string, input: RejectReviewDto): Promise<ReviewDecisionDto> {
-    throw new Error(`Sin implementar: ${adminId} ${reviewId} ${input.reason}`);
+    return this.decide(adminId, reviewId, ReviewStatus.REJECTED, input.reason);
+  }
+
+  /**
+   * Nadie decide sobre lo propio. La actualización exige que siga pendiente: si otro admin
+   * la decidió antes, no se cambia nada y responde 409.
+   */
+  private async decide(
+    adminId: string,
+    reviewId: string,
+    status: ReviewDecision,
+    rejectionReason?: string,
+  ): Promise<ReviewDecisionDto> {
+    const review = isUUID(reviewId)
+      ? await this.prisma.review.findFirst({
+          where: { id: reviewId, rating: { game: { deletedAt: null } } },
+          select: { rating: { select: { userId: true } } },
+        })
+      : null;
+    if (!review) throw new NotFoundException(REVIEW_NOT_FOUND);
+    if (review.rating.userId === adminId) throw new ForbiddenException(OWN_REVIEW);
+
+    const { count } = await this.prisma.review.updateMany({
+      where: { id: reviewId, status: ReviewStatus.PENDING },
+      data: { status, rejectionReason, decidedAt: this.clock.now(), decidedById: adminId },
+    });
+    if (count === 0) throw new ConflictException(ALREADY_DECIDED);
+    return { status };
   }
 }
