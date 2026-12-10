@@ -873,6 +873,296 @@
           "ratings"
         ]
       }
+    },
+    "/api/games/{gameId}/review": {
+      "get": {
+        "operationId": "ReviewsController_mine",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El estado de la última reseña propia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "reseñas"
+        ]
+      },
+      "post": {
+        "operationId": "ReviewsController_write",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La reseña, pendiente de aprobación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El texto no tiene entre 10 y 1000 caracteres."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "El usuario no calificó el juego."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          },
+          "409": {
+            "description": "Ya tiene una reseña pendiente o aprobada."
+          }
+        },
+        "tags": [
+          "reseñas"
+        ]
+      }
+    },
+    "/api/games/{gameId}/reviews": {
+      "get": {
+        "operationId": "PublicReviewsController_list",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De la aprobada más recientemente a la más vieja.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReviewPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Página inválida."
+          },
+          "404": {
+            "description": "El juego no existe o fue dado de baja."
+          }
+        },
+        "tags": [
+          "reseñas"
+        ]
+      }
+    },
+    "/api/admin/reviews/pending": {
+      "get": {
+        "operationId": "AdminReviewsController_pending",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De la más vieja a la más nueva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingReviewPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Página inválida."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de reseñas"
+        ]
+      }
+    },
+    "/api/admin/reviews/{id}/approve": {
+      "post": {
+        "operationId": "AdminReviewsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La reseña queda publicada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDecisionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Es una reseña propia, o no sos admin."
+          },
+          "404": {
+            "description": "No existe la reseña, o su juego se dio de baja."
+          },
+          "409": {
+            "description": "La reseña ya fue decidida."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de reseñas"
+        ]
+      }
+    },
+    "/api/admin/reviews/{id}/reject": {
+      "post": {
+        "operationId": "AdminReviewsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El autor ve el motivo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDecisionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Motivo inválido: de 10 a 500 caracteres."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Es una reseña propia, o no sos admin."
+          },
+          "404": {
+            "description": "No existe la reseña, o su juego se dio de baja."
+          },
+          "409": {
+            "description": "La reseña ya fue decidida."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de reseñas"
+        ]
+      }
     }
   },
   "info": {
@@ -1446,6 +1736,237 @@
         },
         "required": [
           "score"
+        ]
+      },
+      "MyReviewStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "APPROVED",
+          "REJECTED"
+        ]
+      },
+      "MyReviewDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyReviewStatus"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "El motivo del rechazo, solo si fue rechazada."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "WriteReviewDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "PublicReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string",
+            "example": "jugador"
+          },
+          "score": {
+            "type": "number",
+            "description": "El puntaje que el autor le dio al juego.",
+            "example": 85
+          },
+          "text": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "score",
+          "text",
+          "approvedAt"
+        ]
+      },
+      "PublicReviewPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicReviewDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Cantidad total de reseñas aprobadas del juego."
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ReviewGameDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Celeste"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PendingReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/ReviewGameDto"
+          },
+          "username": {
+            "type": "string",
+            "example": "jugador"
+          },
+          "score": {
+            "type": "number",
+            "description": "El puntaje que el autor le dio al juego.",
+            "example": 85
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Si la escribió el admin que pide el listado: no puede decidirla."
+          }
+        },
+        "required": [
+          "id",
+          "game",
+          "username",
+          "score",
+          "text",
+          "createdAt",
+          "mine"
+        ]
+      },
+      "PendingReviewPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingReviewDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Cantidad total de reseñas pendientes de juegos activos."
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ReviewDecision": {
+        "type": "string",
+        "enum": [
+          "APPROVED",
+          "REJECTED"
+        ]
+      },
+      "ReviewDecisionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewDecision"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RejectReviewDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       }
     }

@@ -39,13 +39,13 @@
   - Sin las de juegos dados de baja.
   - `mine` en las propias.
   - De a 20.
-- [ ] 3.3 TDD: e2e en rojo de aprobar y rechazar, y en verde los endpoints con el `updateMany` condicional. Casos:
+- [x] 3.3 TDD: e2e en rojo de aprobar y rechazar, y en verde los endpoints con el `updateMany` condicional. Casos:
   - Aprobar deja la reseña en el listado público y guarda quién la decidió y cuándo.
   - Rechazar con un motivo de 10 a 500 caracteres; el autor lo ve en su reseña. Un motivo inválido da 400 y la reseña sigue pendiente.
   - La propia da 403, y otro admin sí puede decidirla.
   - Una ya decidida da 409. Una inexistente o de un juego dado de baja, 404.
   - Dos decisiones simultáneas: una 200 y la otra 409, contra el servicio.
-- [ ] 3.4 Correr `pnpm api:generate` y commitear los dos archivos tal como salen, sin formatearlos. Verificar con `pnpm typecheck` y con un segundo `pnpm api:generate` que no deja cambios.
+- [x] 3.4 Correr `pnpm api:generate` y commitear los dos archivos tal como salen, sin formatearlos. Verificar con `pnpm typecheck` y con un segundo `pnpm api:generate` que no deja cambios.
 
 ## 4. Frontend del autor y del visitante
 
