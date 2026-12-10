@@ -78,7 +78,7 @@
   - Las propias sin botones y con la aclaración.
   - Un 409 muestra un toast y recarga.
   - Sin pendientes, el aviso.
-- [ ] 5.2 TDD: tests en rojo del enlace "Reseñas pendientes (N)" en `/admin`, y en verde. Crear la página `/admin/resenas` y sacar el texto "Las reseñas llegan en un próximo cambio". Verificar con `next build`.
+- [x] 5.2 TDD: tests en rojo del enlace "Reseñas pendientes (N)" en `/admin`, y en verde. Crear la página `/admin/resenas` y sacar el texto "Las reseñas llegan en un próximo cambio". Verificar con `next build`.
 
 ## 6. Documentación y cierre
 
