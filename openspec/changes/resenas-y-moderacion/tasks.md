@@ -49,7 +49,7 @@
 
 ## 4. Frontend del autor y del visitante
 
-- [ ] 4.1 Crear los hooks de `src/lib/reviews/` (`useMyReview`, `useWriteReview` y `useGameReviews` con `useInfiniteQuery`) y los fixtures de MSW de reseñas. Verificar con `typecheck` y `lint`.
+- [x] 4.1 Crear los hooks de `src/lib/reviews/` (`useMyReview`, `useWriteReview` y `useGameReviews` con `useInfiniteQuery`) y los fixtures de MSW de reseñas. Verificar con `typecheck` y `lint`.
 - [ ] 4.2 TDD: tests en rojo de `ReviewForm`, y el componente en verde. Casos:
   - El contador "N / 1000".
   - Un texto de menos de 10 caracteres muestra un error y deshabilita el envío.
