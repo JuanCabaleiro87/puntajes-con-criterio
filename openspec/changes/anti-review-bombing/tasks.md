@@ -87,7 +87,7 @@
   - Las propias sin botones y con la aclaración.
   - Un 409 muestra un toast y recarga.
   - Sin calificaciones en revisión, el aviso.
-- [ ] 6.3 TDD: tests en rojo del enlace "Calificaciones en revisión (N)", y en verde. Sumarlo a `/admin` y crear la página `/admin/calificaciones`. Verificar con `next build`.
+- [x] 6.3 TDD: tests en rojo del enlace "Calificaciones en revisión (N)", y en verde. Sumarlo a `/admin` y crear la página `/admin/calificaciones`. Verificar con `next build`.
 
 ## 7. Documentación y cierre
 
