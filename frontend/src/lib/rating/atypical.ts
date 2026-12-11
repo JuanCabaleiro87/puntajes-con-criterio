@@ -8,7 +8,11 @@ export interface OtherRatings {
   count: number;
 }
 
-/** Si el puntaje es atípico frente al promedio público del juego. */
-export function isAtypical(_score: number, _others: OtherRatings): boolean {
-  return false;
+/**
+ * Si el puntaje es atípico frente al promedio público del juego. Es una copia de la regla del
+ * backend, que es el que decide: acá solo sirve para pedir la justificación antes de enviar.
+ */
+export function isAtypical(score: number, { average, count }: OtherRatings): boolean {
+  if (count < MIN_RATINGS_FOR_REVIEW || average === null) return false;
+  return Math.abs(score - average) > MAX_SCORE_DEVIATION;
 }
