@@ -53,7 +53,7 @@
 
 ## 4. Seed
 
-- [ ] 4.1 TDD: e2e del seed en rojo, y en verde `seed-ratings.ts`. Casos:
+- [x] 4.1 TDD: e2e del seed en rojo, y en verde `seed-ratings.ts`. Casos:
   - Crea `jugador2` a `jugador6`, que inician sesión con la contraseña del usuario común.
   - Crea 5 calificaciones publicadas en _Celeste_, _Hollow Knight_ y _Doom_, con sus promedios.
   - Correrlo dos veces no duplica usuarios ni calificaciones, ni cambia los promedios.
