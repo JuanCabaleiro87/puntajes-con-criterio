@@ -36,7 +36,7 @@
 
 ## 3. Moderación de calificaciones (backend)
 
-- [ ] 3.1 TDD: e2e en rojo de `GET /api/admin/ratings/in-review`, y en verde el listado. Casos:
+- [x] 3.1 TDD: e2e en rojo de `GET /api/admin/ratings/in-review`, y en verde el listado. Casos:
   - 401 sin sesión y 403 con rol `USER`.
   - De la más vieja a la más nueva, con el juego (promedio y cantidad actuales), el autor, el puntaje, la justificación, la fecha y el total.
   - Sin las de juegos dados de baja.
