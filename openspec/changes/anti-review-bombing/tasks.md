@@ -13,7 +13,7 @@
   - El índice único `(userId, gameId)` pasa a ser parcial con `raw(...)`, con el texto normalizado de Postgres.
   - Reemplazar los `findUnique({ userId_gameId })` por `findFirst`.
   - Verificar que `migrate diff` no muestre diferencias y que todos los e2e sigan en verde.
-- [ ] 1.3 Refactor: mover el bloqueo del juego y el recálculo a `ratings/game-average.ts` (`lockActiveGame`, `refreshGameAverage`), con los e2e en verde.
+- [x] 1.3 Refactor: mover el bloqueo del juego y el recálculo a `ratings/game-average.ts` (`lockActiveGame`, `refreshGameAverage`), con los e2e en verde.
 
 ## 2. Calificar (backend)
 
