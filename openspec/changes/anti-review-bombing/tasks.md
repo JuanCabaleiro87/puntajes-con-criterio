@@ -32,7 +32,7 @@
   - No atípica con justificación: se publica y no la guarda.
   - En revisión, calificar de nuevo da 409.
   - Rechazada, calificar de nuevo: 201, y la rechazada sigue guardada.
-- [ ] 2.3 TDD: e2e en rojo de la reseña con la calificación en revisión o rechazada (403), y en verde `ReviewsService.write` buscando la publicada.
+- [x] 2.3 TDD: e2e en rojo de la reseña con la calificación en revisión o rechazada (403), y en verde `ReviewsService.write` buscando la publicada.
 
 ## 3. Moderación de calificaciones (backend)
 
