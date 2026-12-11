@@ -34,8 +34,9 @@ export class ReviewsService {
   /** Registra una reseña pendiente de quien calificó el juego. */
   async write(userId: string, gameId: string, { text }: WriteReviewDto): Promise<MyReviewDto> {
     await assertActiveGame(this.prisma, gameId);
-    const rating = await this.prisma.rating.findUnique({
-      where: { userId_gameId: { userId, gameId } },
+    const rating = await this.prisma.rating.findFirst({
+      where: { userId, gameId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { id: true },
     });
     if (!rating) throw new ForbiddenException(NOT_RATED);

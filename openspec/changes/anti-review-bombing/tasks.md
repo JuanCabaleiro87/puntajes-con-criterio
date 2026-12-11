@@ -7,7 +7,7 @@
   - Con 5: alejarse exactamente 20 no es atípica; 21 sí, para arriba y para abajo.
   - Con un promedio de 70,4, un 91 es atípica.
   - Sin promedio no es atípica.
-- [ ] 1.2 Migrar el modelo:
+- [x] 1.2 Migrar el modelo:
   - `RatingStatus` suma `IN_REVIEW` y `REJECTED`.
   - `Rating` suma `justification?`, `rejectionReason?`, `decidedAt?` y `decidedById?`, con FK a `User` en `SetNull`.
   - El índice único `(userId, gameId)` pasa a ser parcial con `raw(...)`, con el texto normalizado de Postgres.

@@ -28,8 +28,10 @@ export class RatingsService {
   /** La calificación del usuario en el juego, sin modificar nada. */
   async mine(userId: string, gameId: string): Promise<MyRatingDto> {
     await assertActiveGame(this.prisma, gameId);
-    const rating = await this.prisma.rating.findUnique({
-      where: { userId_gameId: { userId, gameId } },
+    // Puede haber varias (las rechazadas quedan como historial): vale la última.
+    const rating = await this.prisma.rating.findFirst({
+      where: { userId, gameId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { score: true, createdAt: true },
     });
     return MyRatingDto.from(rating);

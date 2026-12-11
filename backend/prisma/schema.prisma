@@ -22,9 +22,11 @@ model User {
   role           Role          @default(USER)
   createdAt      DateTime      @default(now())
   quizAttempts   QuizAttempt[]
-  ratings        Rating[]
+  ratings        Rating[]      @relation("ratingAuthor")
   /// Reseñas que decidió como administrador.
   decidedReviews Review[]
+  /// Calificaciones atípicas que decidió como administrador.
+  decidedRatings Rating[]      @relation("ratingDecider")
 
   @@map("users")
 }
@@ -137,23 +139,37 @@ model QuizAttemptQuestion {
 }
 
 enum RatingStatus {
-  /// Entra al promedio público. El anti review bombing (cambio 7) suma los estados de revisión.
+  /// Entra al promedio público.
   PUBLISHED
+  /// Atípica (RN-15): no cuenta hasta que un admin la aprueba.
+  IN_REVIEW
+  /// Atípica rechazada por un admin: no cuenta, queda como historial y se puede calificar de nuevo.
+  REJECTED
 }
 
 /// El puntaje de 1 a 100 que un usuario le da a un juego, una sola vez (RN-09, RN-10).
 model Rating {
-  id        String       @id @default(uuid()) @db.Uuid
-  userId    String       @db.Uuid
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gameId    String       @db.Uuid
-  game      Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  score     Int
-  status    RatingStatus
-  createdAt DateTime
-  reviews   Review[]
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @db.Uuid
+  user            User         @relation("ratingAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  gameId          String       @db.Uuid
+  game            Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  score           Int
+  status          RatingStatus
+  /// Lo que escribió el autor de una calificación atípica.
+  justification   String?      @db.VarChar(500)
+  /// El motivo que escribió el admin al rechazarla; lo ve el autor.
+  rejectionReason String?      @db.VarChar(500)
+  createdAt       DateTime
+  decidedAt       DateTime?
+  decidedById     String?      @db.Uuid
+  decidedBy       User?        @relation("ratingDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  reviews         Review[]
 
-  @@unique([userId, gameId])
+  /// A lo sumo una calificación vigente (publicada o en revisión) por usuario y juego: las
+  /// rechazadas quedan afuera, así se puede calificar de nuevo. La condición va escrita como la
+  /// normaliza Postgres; si no, `migrate diff` la ve distinta.
+  @@unique([userId, gameId], where: raw("(status = ANY (ARRAY['PUBLISHED'::\"RatingStatus\", 'IN_REVIEW'::\"RatingStatus\"]))"))
   @@index([gameId, status])
   @@map("ratings")
 }
