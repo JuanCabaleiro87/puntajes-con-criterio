@@ -79,7 +79,7 @@
 ## 6. Frontend de la moderación
 
 - [x] 6.1 Refactor: generalizar `RejectReviewDialog` en `RejectDialog`, con el título y la descripción como props, con los tests de la moderación de reseñas en verde.
-- [ ] 6.2 TDD: tests en rojo de `RatingsInReviewList`, y en verde el componente, con los hooks `useRatingsInReview` y `useDecideRating`. Casos:
+- [x] 6.2 TDD: tests en rojo de `RatingsInReviewList`, y en verde el componente, con los hooks `useRatingsInReview` y `useDecideRating`. Casos:
   - Cada calificación con el juego enlazado, el autor, el puntaje con su texto, el promedio actual, la fecha y la justificación.
   - Aprobar con confirmación.
   - Rechazar con un motivo válido.
