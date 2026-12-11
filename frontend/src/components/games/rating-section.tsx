@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { useSession } from '@/lib/auth/use-session';
 import { cooldownMessage } from '@/lib/quiz/quiz-messages';
 import { type QuizState, useQuizState } from '@/lib/quiz/use-quiz';
+import type { OtherRatings } from '@/lib/rating/atypical';
 import { scoreLabel } from '@/lib/rating/score-label';
 import { useMyRating } from '@/lib/rating/use-rating';
 import { MyReviewStatus } from './my-review-status';
@@ -67,7 +68,7 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
  * La sección para calificar del detalle de un juego: según la sesión, la calificación propia y,
  * si todavía no calificó, el estado del quiz.
  */
-export function RatingSection({ gameId }: { gameId: string }) {
+export function RatingSection({ gameId }: { gameId: string; others?: OtherRatings }) {
   const { data: user, isPending: sessionPending } = useSession();
   const rating = useMyRating(gameId, Boolean(user));
   const quiz = useQuizState(gameId, rating.data?.status === 'NONE');
