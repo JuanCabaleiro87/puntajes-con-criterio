@@ -18,3 +18,7 @@ export function isAtypical(score: number, { average, count }: OtherRatings): boo
   if (count < MIN_RATINGS_FOR_REVIEW || average === null) return false;
   return Math.abs(score - average) > MAX_SCORE_DEVIATION;
 }
+
+/** La justificación de una calificación atípica tiene de 10 a 500 caracteres, sin los extremos. */
+export const MIN_JUSTIFICATION_LENGTH = 10;
+export const MAX_JUSTIFICATION_LENGTH = 500;

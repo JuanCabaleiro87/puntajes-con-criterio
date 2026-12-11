@@ -24,7 +24,7 @@
   - `REJECTED` con el motivo.
   - Con una rechazada y una publicada después, la publicada.
   - Actualizar los e2e existentes que usaban `rated`.
-- [ ] 2.2 TDD: e2e en rojo de calificar con la regla, y en verde la detección dentro de la transacción. Casos:
+- [x] 2.2 TDD: e2e en rojo de calificar con la regla, y en verde la detección dentro de la transacción. Casos:
   - 4 publicadas y un puntaje extremo: se publica.
   - Con 5, atípica sin justificación: 422, sin registrar.
   - Con justificación: 201 `IN_REVIEW`, y el promedio y la cantidad no cambian.
