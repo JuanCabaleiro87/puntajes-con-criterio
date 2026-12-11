@@ -25,3 +25,7 @@ export const MAX_JUSTIFICATION_LENGTH = 500;
 
 /** Calificaciones en revisión por página en la moderación. */
 export const IN_REVIEW_PAGE_SIZE = 20;
+
+/** El motivo del rechazo de una calificación atípica tiene de 10 a 500 caracteres. */
+export const MIN_REJECTION_REASON_LENGTH = 10;
+export const MAX_REJECTION_REASON_LENGTH = 500;

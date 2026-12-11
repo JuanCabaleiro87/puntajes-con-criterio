@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RatingStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { RatingDecisionDto, RejectRatingDto } from './dto/decide-rating.dto.js';
 import type { InReviewRatingPageDto } from './dto/in-review-rating.dto.js';
 import { IN_REVIEW_PAGE_SIZE } from './rating-rules.js';
 
@@ -38,5 +39,13 @@ export class RatingModerationService {
       mine: rating.userId === adminId,
     }));
     return { items, total, page, pageSize: IN_REVIEW_PAGE_SIZE };
+  }
+
+  approve(adminId: string, ratingId: string): Promise<RatingDecisionDto> {
+    throw new Error(`Sin implementar: ${adminId} ${ratingId}`);
+  }
+
+  reject(adminId: string, ratingId: string, input: RejectRatingDto): Promise<RatingDecisionDto> {
+    throw new Error(`Sin implementar: ${adminId} ${ratingId} ${input.reason}`);
   }
 }
