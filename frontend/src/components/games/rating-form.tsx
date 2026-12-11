@@ -22,6 +22,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { quizQueryKey } from '@/lib/quiz/use-quiz';
+import type { OtherRatings } from '@/lib/rating/atypical';
 import { MAX_SCORE, MIN_SCORE, scoreLabel } from '@/lib/rating/score-label';
 import { myRatingQueryKey, useRateGame } from '@/lib/rating/use-rating';
 
@@ -55,7 +56,7 @@ const ERROR_TOASTS: Record<number, { title: string; description: string }> = {
  * El formulario para calificar un juego con el quiz aprobado: un slider y un campo sincronizados,
  * el texto que describe el puntaje y una confirmación antes de enviar, porque no hay vuelta atrás.
  */
-export function RatingForm({ gameId }: { gameId: string }) {
+export function RatingForm({ gameId }: { gameId: string; others?: OtherRatings }) {
   const fieldId = useId();
   const toast = useToast();
   const queryClient = useQueryClient();

@@ -15,3 +15,18 @@ export const rated = (score: number): MyRating => ({
 export function myRatingHandler(rating: MyRating) {
   return http.get(RATING_URL, () => HttpResponse.json(rating));
 }
+
+export const inReview = (score: number): MyRating => ({
+  status: 'IN_REVIEW',
+  score,
+  ratedAt: '2026-12-05T10:30:00.000Z',
+});
+
+export const RATING_REJECTION_REASON = 'Eso habla de tu PC, no del juego.';
+
+export const rejected = (score: number): MyRating => ({
+  status: 'REJECTED',
+  score,
+  ratedAt: '2026-12-05T10:30:00.000Z',
+  rejectionReason: RATING_REJECTION_REASON,
+});
