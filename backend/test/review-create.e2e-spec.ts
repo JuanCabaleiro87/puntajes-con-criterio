@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { ReviewStatus, Role } from '../src/generated/prisma/client.js';
+import { RatingStatus, ReviewStatus, Role } from '../src/generated/prisma/client.js';
 import { createTestApp, type TestApp } from './utils/app.js';
 import { signInAs } from './utils/auth.js';
 import { type CatalogOptions, createCatalogOptions, insertGame } from './utils/catalog.js';
@@ -72,6 +72,47 @@ describe('Escribir una reseña (e2e)', () => {
     await write(game.id, cookie, { text: reviewText() }).expect(403);
 
     expect(await reviewsOf(game.id)).toHaveLength(0);
+  });
+
+  it.each([RatingStatus.IN_REVIEW, RatingStatus.REJECTED])(
+    'con la calificación %s responde 403',
+    async (status) => {
+      const cookie = await signInAs(testApp, Role.USER);
+      const game = await insertGame(testApp.prisma, options, { name: 'Celeste' });
+      await insertRating(testApp.prisma, {
+        userId: await userIdOf(testApp, cookie),
+        gameId: game.id,
+        score: 15,
+        status,
+      });
+
+      await write(game.id, cookie, { text: reviewText() }).expect(403);
+
+      expect(await reviewsOf(game.id)).toHaveLength(0);
+    },
+  );
+
+  it('con una rechazada y una publicada después, la reseña queda en la publicada', async () => {
+    const cookie = await signInAs(testApp, Role.USER);
+    const game = await insertGame(testApp.prisma, options, { name: 'Celeste' });
+    const userId = await userIdOf(testApp, cookie);
+    await insertRating(testApp.prisma, {
+      userId,
+      gameId: game.id,
+      score: 15,
+      status: RatingStatus.REJECTED,
+      createdAt: new Date('2026-12-01T12:00:00Z'),
+    });
+    const published = await insertRating(testApp.prisma, {
+      userId,
+      gameId: game.id,
+      score: 80,
+      createdAt: new Date('2026-12-02T12:00:00Z'),
+    });
+
+    await write(game.id, cookie, { text: reviewText() }).expect(201);
+
+    expect(await reviewsOf(game.id)).toEqual([expect.objectContaining({ ratingId: published.id })]);
   });
 
   it('guarda el texto sin los espacios de los extremos', async () => {
