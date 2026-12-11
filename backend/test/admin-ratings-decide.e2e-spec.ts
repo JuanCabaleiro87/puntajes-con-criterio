@@ -35,9 +35,9 @@ describe('Aprobar y rechazar calificaciones atípicas (e2e)', () => {
   });
 
   /** Un juego con 5 publicadas de promedio 80 y un 20 en revisión del autor dado. */
-  async function ratingInReview(authorCookie?: string, gameOverrides = {}) {
+  async function ratingInReview(authorCookie?: string) {
     const cookie = authorCookie ?? (await signInAs(testApp, Role.USER));
-    const game = await insertGame(testApp.prisma, options, { name: 'Celeste', ...gameOverrides });
+    const game = await insertGame(testApp.prisma, options, { name: 'Celeste' });
     await insertPublishedRatings(testApp.prisma, game.id, FIVE_AROUND_80);
     const rating = await insertRating(testApp.prisma, {
       userId: await userIdOf(testApp, cookie),
@@ -146,7 +146,11 @@ describe('Aprobar y rechazar calificaciones atípicas (e2e)', () => {
   });
 
   it('una calificación de un juego dado de baja responde 404 y sigue en revisión', async () => {
-    const { rating } = await ratingInReview(undefined, { deletedAt: new Date('2026-12-09') });
+    const { game, rating } = await ratingInReview();
+    await testApp.prisma.game.update({
+      where: { id: game.id },
+      data: { deletedAt: new Date('2026-12-09T12:00:00Z') },
+    });
 
     await approve(rating.id).expect(404);
     await reject(rating.id, { reason: REASON }).expect(404);

@@ -42,7 +42,7 @@
   - Sin las de juegos dados de baja.
   - `mine` en las propias.
   - De a 20.
-- [ ] 3.2 TDD: e2e en rojo de aprobar y rechazar, y en verde los endpoints. Casos:
+- [x] 3.2 TDD: e2e en rojo de aprobar y rechazar, y en verde los endpoints. Casos:
   - Aprobar publica la calificación, recalcula el promedio (5 con promedio 80 más un 20 da 70, con 6) y guarda quién la decidió y cuándo; después, el autor puede reseñar.
   - Rechazar con un motivo de 10 a 500 caracteres; el autor lo ve, y el promedio no cambia. Un motivo inválido da 400.
   - La propia da 403, y otro admin sí puede decidirla.
