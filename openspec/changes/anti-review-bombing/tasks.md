@@ -17,7 +17,7 @@
 
 ## 2. Calificar (backend)
 
-- [ ] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/rating` con `status`, y en verde `MyRatingDto` con `MyRatingStatus`. Casos:
+- [x] 2.1 TDD: e2e en rojo de `GET /api/games/:gameId/rating` con `status`, y en verde `MyRatingDto` con `MyRatingStatus`. Casos:
   - `NONE`.
   - `PUBLISHED` con puntaje y fecha.
   - `IN_REVIEW`.

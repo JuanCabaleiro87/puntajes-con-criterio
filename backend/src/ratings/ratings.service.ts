@@ -28,7 +28,7 @@ export class RatingsService {
     const rating = await this.prisma.rating.findFirst({
       where: { userId, gameId },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: { score: true, createdAt: true },
+      select: { status: true, score: true, createdAt: true, rejectionReason: true },
     });
     return MyRatingDto.from(rating);
   }
