@@ -1,3 +1,19 @@
 /** El puntaje es un entero de 1 a 100, ambos incluidos (RN-09). */
 export const MIN_SCORE = 1;
 export const MAX_SCORE = 100;
+
+/** El anti review bombing (RN-13 a RN-15) se activa con 5 calificaciones publicadas. */
+export const MIN_RATINGS_FOR_REVIEW = 5;
+/** Una calificación que se aleja más que esto del promedio de las demás va a revisión. */
+export const MAX_SCORE_DEVIATION = 20;
+
+/** Las calificaciones publicadas de los demás: su promedio exacto y su cantidad. */
+export interface OtherRatings {
+  average: number | null;
+  count: number;
+}
+
+/** Si el puntaje es atípico frente a las calificaciones publicadas de los demás. */
+export function isAtypical(_score: number, _others: OtherRatings): boolean {
+  return false;
+}

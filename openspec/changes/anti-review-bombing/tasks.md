@@ -58,6 +58,7 @@
   - Crea 5 calificaciones publicadas en _Celeste_, _Hollow Knight_ y _Doom_, con sus promedios.
   - Correrlo dos veces no duplica usuarios ni calificaciones, ni cambia los promedios.
   - Si un usuario de ejemplo ya calificó uno de esos juegos, no le crea otra.
+  - Actualizar el log del seed para que nombre también a los usuarios de ejemplo y sus calificaciones.
 
 ## 5. Frontend del autor
 
