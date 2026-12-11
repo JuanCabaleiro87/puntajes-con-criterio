@@ -96,7 +96,7 @@
   - el índice único parcial de las calificaciones;
   - que el promedio solo se escribe con `refreshGameAverage`, con el juego bloqueado;
   - los usuarios de ejemplo del seed.
-- [ ] 7.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
+- [x] 7.2 Verificación integral: `pnpm format:check`, `lint`, `typecheck`, `test` y `next build` en verde. Después, una prueba manual en el navegador con el seed:
   - Calificar _Celeste_ con un 20 y ver el pedido de justificación.
   - Verla en revisión, sin reseña.
   - Rechazarla con el otro admin, ver el motivo y calificar de nuevo con un 85.
