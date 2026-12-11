@@ -2,7 +2,7 @@
 
 ## 1. Regla y base de datos
 
-- [ ] 1.1 TDD: unitarios en rojo de `isAtypical`, y en verde la función con `MIN_RATINGS_FOR_REVIEW` y `MAX_SCORE_DEVIATION` en `rating-rules.ts`. Casos:
+- [x] 1.1 TDD: unitarios en rojo de `isAtypical`, y en verde la función con `MIN_RATINGS_FOR_REVIEW` y `MAX_SCORE_DEVIATION` en `rating-rules.ts`. Casos:
   - 4 publicadas nunca es atípica.
   - Con 5: alejarse exactamente 20 no es atípica; 21 sí, para arriba y para abajo.
   - Con un promedio de 70,4, un 91 es atípica.

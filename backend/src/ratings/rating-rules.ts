@@ -14,6 +14,7 @@ export interface OtherRatings {
 }
 
 /** Si el puntaje es atípico frente a las calificaciones publicadas de los demás. */
-export function isAtypical(_score: number, _others: OtherRatings): boolean {
-  return false;
+export function isAtypical(score: number, { average, count }: OtherRatings): boolean {
+  if (count < MIN_RATINGS_FOR_REVIEW || average === null) return false;
+  return Math.abs(score - average) > MAX_SCORE_DEVIATION;
 }
