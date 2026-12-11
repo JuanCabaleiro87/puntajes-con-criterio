@@ -5,6 +5,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PasswordHasher } from '../auth/password-hasher.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { seedCatalog } from './seed-catalog.js';
+import { seedRatings } from './seed-ratings.js';
 import { seedUsers } from './seed-users.js';
 
 // Se ejecuta con `pnpm --filter backend db:seed`, que compila antes de correrlo.
@@ -19,11 +20,16 @@ async function seed(): Promise<void> {
   if (!connectionString) throw new Error('Falta la variable de entorno DATABASE_URL.');
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const hasher = new PasswordHasher();
   try {
-    await seedUsers(prisma, new PasswordHasher(), process.env);
-    logger.log('Listo: administrador y usuario común creados o ya existentes.');
+    await seedUsers(prisma, hasher, process.env);
+    logger.log('Listo: los dos administradores y el usuario común, creados o ya existentes.');
     await seedCatalog(prisma);
     logger.log('Listo: géneros, plataformas y juegos de ejemplo cargados o ya existentes.');
+    await seedRatings(prisma, hasher, process.env);
+    logger.log(
+      'Listo: los usuarios de ejemplo (jugador2 a jugador6) y sus calificaciones, creados o ya existentes.',
+    );
   } finally {
     await prisma.$disconnect();
   }

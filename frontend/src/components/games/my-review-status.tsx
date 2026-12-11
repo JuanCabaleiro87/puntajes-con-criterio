@@ -1,38 +1,8 @@
 'use client';
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { useMyReview } from '@/lib/reviews/use-reviews';
+import { RejectionReasonDialog } from './rejection-reason-dialog';
 import { ReviewForm } from './review-form';
-
-/** El modal con el motivo que escribió el admin al rechazar la reseña. */
-function RejectionReason({ reason }: { reason: string }) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="outline" size="sm" />}>
-        Ver motivo
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Por qué se rechazó tu reseña</AlertDialogTitle>
-          <AlertDialogDescription className="whitespace-pre-line">{reason}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cerrar</AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
 
 /**
  * La reseña propia de un juego ya calificado: la invitación a escribirla, su estado y, si la
@@ -61,7 +31,10 @@ export function MyReviewStatus({ gameId }: { gameId: string }) {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <p>Un admin rechazó tu reseña. Podés corregirla y mandarla de nuevo.</p>
-            <RejectionReason reason={review.rejectionReason ?? ''} />
+            <RejectionReasonDialog
+              title="Por qué se rechazó tu reseña"
+              reason={review.rejectionReason ?? ''}
+            />
           </div>
           <ReviewForm gameId={gameId} initialText={review.text} />
         </>

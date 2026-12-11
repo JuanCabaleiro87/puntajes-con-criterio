@@ -14,7 +14,7 @@ import {
   usePendingReviews,
 } from '@/lib/reviews/use-reviews';
 import { ConfirmDialog } from './confirm-dialog';
-import { RejectReviewDialog } from './reject-review-dialog';
+import { RejectDialog } from './reject-dialog';
 
 interface PendingReviewItemProps {
   review: PendingReview;
@@ -51,8 +51,10 @@ function PendingReviewItem({ review, onDecide, deciding }: PendingReviewItemProp
             disabled={deciding}
             onConfirm={() => onDecide({ id: review.id })}
           />
-          <RejectReviewDialog
-            author={review.username}
+          <RejectDialog
+            title={`¿Rechazar la reseña de ${review.username}?`}
+            description="El autor va a ver el motivo y va a poder corregirla y mandarla de nuevo."
+            confirmLabel="Rechazar reseña"
             disabled={deciding}
             onReject={(reason) => onDecide({ id: review.id, reason })}
           />

@@ -58,7 +58,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 **Calificación y reseñas**
 
 - RN-09: El puntaje es un entero de 1 a 100.
-- RN-10: Un usuario califica **una sola vez por juego**, y no puede editar la calificación en el MVP.
+- RN-10: Un usuario califica **una sola vez por juego**, y no puede editar la calificación en el MVP. La única excepción es una calificación atípica rechazada (RN-16): se puede volver a calificar.
 - RN-11: La reseña es opcional y se escribe **después de calificar** (se puede ignorar). **Queda pendiente de aprobación** de un administrador. El puntaje se publica igual, aunque la reseña esté pendiente.
 - RN-12: El administrador aprueba o rechaza reseñas desde un listado de pendientes.
 - Calificar tiene tres pasos: aprobar el quiz habilita el formulario del puntaje, y calificar habilita la reseña.
@@ -78,6 +78,12 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - RN-14: Se compara el puntaje nuevo contra el **promedio de las demás calificaciones publicadas** (sin contar la del propio usuario).
 - RN-15: Si la diferencia es **mayor a 20 puntos**, la calificación pasa a revisión: el usuario debe escribir una **justificación** y un administrador decide si la aprueba.
 - RN-16: Mientras está pendiente, la calificación **no entra al promedio público**. Si se aprueba, entra; si se rechaza, se descarta.
+- La diferencia se mide contra el **promedio exacto**, no el redondeado que se muestra (con un promedio de 70,4, un 91 se aleja 20,6 y va a revisión).
+- El formulario avisa antes de enviar: apenas el puntaje elegido es atípico para el promedio público, pide la justificación con un mensaje de humor. Igual decide el backend con el promedio del momento: si entretanto pasó a ser atípica, responde pidiendo la justificación.
+- La justificación es texto plano de **10 a 500 caracteres** (sin contar los espacios de los extremos).
+- Mientras la calificación está en revisión, el detalle muestra el puntaje propio con la aclaración "en revisión", y la reseña no se habilita hasta que se publique.
+- Al rechazar, el admin escribe un **motivo obligatorio** (de 10 a 500 caracteres). El usuario lo ve con un botón **"Ver motivo"** y puede volver a calificar sin repetir el quiz; si el puntaje nuevo también es atípico, vuelve a revisión. Las rechazadas quedan guardadas.
+- La moderación (`/admin/calificaciones`) lista las calificaciones en revisión de la más vieja a la más nueva, con el juego, el autor, el puntaje, el promedio actual de las demás, la fecha y la justificación. "Aprobar" pide confirmación y "Rechazar" pide el motivo. Las propias se ven sin poder decidirlas. La administración muestra un enlace con la cantidad en revisión.
 
 ## 4. Alcance
 
@@ -132,7 +138,7 @@ Aplicación web para calificar videojuegos con un puntaje de 1 a 100. Para poder
 - ESLint (con `sonarjs`), Prettier, typescript-eslint.
 - husky y lint-staged, con **GGA** enganchado como hook de commit.
 - Docker Compose con PostgreSQL, base separada para tests y `.env.example`.
-- Seed con dos admins (así uno puede revisar las reseñas del otro), un usuario común, y algunos juegos con sus preguntas.
+- Seed con dos admins (así uno puede revisar las reseñas del otro), un usuario común, y algunos juegos con sus preguntas. Suma usuarios de ejemplo (`jugador2`, `jugador3`, etc., con la misma contraseña que el usuario común) con calificaciones publicadas en algunos juegos, para que haya promedios y se pueda probar el anti review bombing.
 - GitHub Actions: lint y tests en cada push.
 - Publicación en un hosting gratuito cuando el proyecto esté funcionando.
 

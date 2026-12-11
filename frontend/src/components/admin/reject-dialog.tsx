@@ -33,14 +33,26 @@ const reasonSchema = z.object({
 
 type ReasonValues = z.infer<typeof reasonSchema>;
 
-interface RejectReviewDialogProps {
-  author: string;
+interface RejectDialogProps {
+  title: string;
+  description: string;
+  /** El texto del botón que confirma el rechazo, dentro del diálogo. */
+  confirmLabel: string;
   onReject: (reason: string) => void;
   disabled?: boolean;
 }
 
-/** El botón "Rechazar", con un diálogo que no deja confirmar sin un motivo válido. */
-export function RejectReviewDialog({ author, onReject, disabled }: RejectReviewDialogProps) {
+/**
+ * El botón "Rechazar", con un diálogo que no deja confirmar sin un motivo válido. Lo usan la
+ * moderación de reseñas y la de calificaciones: en las dos, el autor ve el motivo.
+ */
+export function RejectDialog({
+  title,
+  description,
+  confirmLabel,
+  onReject,
+  disabled,
+}: RejectDialogProps) {
   const fieldId = useId();
   const formId = useId();
   const [open, setOpen] = useState(false);
@@ -71,10 +83,8 @@ export function RejectReviewDialog({ author, onReject, disabled }: RejectReviewD
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Rechazar la reseña de {author}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            El autor va a ver el motivo y va a poder corregirla y mandarla de nuevo.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <form
           id={formId}
@@ -102,7 +112,7 @@ export function RejectReviewDialog({ author, onReject, disabled }: RejectReviewD
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
           <Button type="submit" form={formId} variant="destructive" disabled={!valid}>
-            Rechazar reseña
+            {confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

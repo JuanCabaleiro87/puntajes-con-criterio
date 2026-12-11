@@ -53,7 +53,7 @@ describe('Calificar un juego (e2e)', () => {
         .send({ score: 85 })
         .expect(201);
 
-      const expected = { rated: true, score: 85, ratedAt: NOW.toISOString() };
+      const expected = { status: 'PUBLISHED', score: 85, ratedAt: NOW.toISOString() };
       expect(response.body).toEqual(expected);
       const mine = await request(testApp.server)
         .get(ratingPath(game.id))
@@ -168,7 +168,7 @@ describe('Calificar un juego (e2e)', () => {
       .get(ratingPath(game.id))
       .set('Cookie', cookie)
       .expect(200);
-    expect(mine.body).toMatchObject({ rated: true, score: 85 });
+    expect(mine.body).toMatchObject({ status: 'PUBLISHED', score: 85 });
     expect(await ratingsOf(game.id)).toBe(1);
   });
 });

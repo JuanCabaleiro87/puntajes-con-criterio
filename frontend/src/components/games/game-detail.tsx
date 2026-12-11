@@ -57,7 +57,10 @@ export function GameDetail({ id }: { id: string }) {
         <p>{game.description}</p>
         <OptionList title="Géneros" items={game.genres} />
         <OptionList title="Plataformas" items={game.platforms} />
-        <RatingSection gameId={game.id} />
+        <RatingSection
+          gameId={game.id}
+          others={{ average: game.averageScore, count: game.ratingCount }}
+        />
         <GameReviews gameId={game.id} />
       </div>
     </article>

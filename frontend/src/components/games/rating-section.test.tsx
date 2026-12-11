@@ -12,7 +12,15 @@ import {
   quizInProgress,
   RETRY_AT,
 } from '@/test/fixtures/quiz';
-import { myRatingHandler, notRated, RATING_URL, rated } from '@/test/fixtures/rating';
+import {
+  inReview,
+  myRatingHandler,
+  notRated,
+  RATING_REJECTION_REASON,
+  RATING_URL,
+  rated,
+  rejected,
+} from '@/test/fixtures/rating';
 import {
   MY_REVIEW_URL,
   myReview,
@@ -196,6 +204,64 @@ describe('RatingSection', () => {
 
       expect(await screen.findByText(PENDING)).toBeInTheDocument();
       expect(screen.queryByRole('textbox', { name: 'Tu reseña' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('una calificación atípica', () => {
+    it('en revisión muestra el puntaje con la aclaración, sin la reseña', async () => {
+      const reviewRequests = vi.fn();
+      server.use(
+        sessionHandler('USER'),
+        myRatingHandler(inReview(15)),
+        http.get(MY_REVIEW_URL, reviewRequests),
+      );
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(
+        await screen.findByText('Ya calificaste este juego: le diste 15 · Injugable (en revisión)'),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/un admin tiene que aprobarla/i)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toBeInTheDocument();
+      expect(reviewRequests).not.toHaveBeenCalled();
+    });
+
+    it('rechazada muestra el motivo en un modal y el formulario para calificar de nuevo', async () => {
+      const user = userEvent.setup();
+      const quizRequests = vi.fn();
+      server.use(
+        sessionHandler('USER'),
+        myRatingHandler(rejected(15)),
+        http.get(QUIZ_URL, quizRequests),
+      );
+      renderWithProviders(<RatingSection gameId={GAME_ID} />);
+
+      expect(await screen.findByText(/Un admin rechazó tu calificación de 15/)).toBeInTheDocument();
+      expect(screen.getByRole('spinbutton', { name: 'Puntaje' })).toHaveValue(50);
+      expect(quizRequests).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: 'Ver motivo' }));
+      const dialog = await screen.findByRole('alertdialog');
+      expect(within(dialog).getByText(RATING_REJECTION_REASON)).toBeInTheDocument();
+    });
+
+    it('al calificar con un puntaje atípico pasa a "en revisión" sin recargar', async () => {
+      const user = userEvent.setup();
+      withQuizState(passedQuiz());
+      server.use(http.post(RATING_URL, () => HttpResponse.json(inReview(15), { status: 201 })));
+      renderWithProviders(<RatingSection gameId={GAME_ID} others={{ average: 82, count: 5 }} />);
+
+      await fill(user, await screen.findByRole('spinbutton', { name: 'Puntaje' }), '15');
+      await fill(
+        user,
+        screen.getByRole('textbox', { name: 'Justificación' }),
+        'Se cuelga cada dos por tres y perdí la partida entera.',
+      );
+      await user.click(screen.getByRole('button', { name: 'Calificar' }));
+      await user.click(await screen.findByRole('button', { name: 'Calificar con 15' }));
+
+      expect(
+        await screen.findByText('Ya calificaste este juego: le diste 15 · Injugable (en revisión)'),
+      ).toBeInTheDocument();
     });
   });
 });

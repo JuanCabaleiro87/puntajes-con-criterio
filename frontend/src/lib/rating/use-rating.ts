@@ -5,6 +5,7 @@ import type { components } from '@/api/schema';
 import { GAMES_QUERY_KEY } from '@/lib/games/use-games';
 
 export type MyRating = components['schemas']['MyRatingDto'];
+export type RateGameInput = components['schemas']['RateGameDto'];
 
 export const myRatingQueryKey = (gameId: string) => ['rating', gameId] as const;
 
@@ -30,10 +31,10 @@ export function useMyRating(gameId: string, enabled = true) {
 export function useRateGame(gameId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (score: number) => {
+    mutationFn: async (body: RateGameInput) => {
       const { data, error, response } = await api.POST('/api/games/{gameId}/rating', {
         params: { path: { gameId } },
-        body: { score },
+        body,
       });
       if (!data) throw new ApiError(response.status, error);
       return data;
