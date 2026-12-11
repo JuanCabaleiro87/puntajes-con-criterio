@@ -21,7 +21,7 @@ async function seed(): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
     await seedUsers(prisma, new PasswordHasher(), process.env);
-    logger.log('Listo: administrador y usuario común creados o ya existentes.');
+    logger.log('Listo: los dos administradores y el usuario común, creados o ya existentes.');
     await seedCatalog(prisma);
     logger.log('Listo: géneros, plataformas y juegos de ejemplo cargados o ya existentes.');
   } finally {
