@@ -63,7 +63,7 @@
 ## 5. Frontend del autor
 
 - [x] 5.1 TDD: tests en rojo de `isAtypical` del frontend, con los mismos casos que el backend, y en verde `src/lib/rating/atypical.ts`.
-- [ ] 5.2 TDD: tests en rojo de la justificación en `RatingForm`, y en verde. Casos:
+- [x] 5.2 TDD: tests en rojo de la justificación en `RatingForm`, y en verde. Casos:
   - Con 5 calificaciones y promedio 82, elegir 15 muestra el mensaje con el promedio y el campo, y no deja enviar sin una justificación válida.
   - Elegir 75 no lo muestra.
   - Con menos de 5 calificaciones, nunca.
