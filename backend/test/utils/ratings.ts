@@ -49,11 +49,18 @@ export function passQuiz(prisma: PrismaService, userId: string, gameId: string) 
   });
 }
 
-/** Guarda una calificación publicada directamente en la base. */
-export function insertRating(
-  prisma: PrismaService,
-  data: { userId: string; gameId: string; score: number; createdAt?: Date },
-) {
+interface InsertRating {
+  userId: string;
+  gameId: string;
+  score: number;
+  createdAt?: Date;
+  status?: RatingStatus;
+  justification?: string;
+  rejectionReason?: string;
+}
+
+/** Guarda una calificación directamente en la base: por defecto, publicada. */
+export function insertRating(prisma: PrismaService, data: InsertRating) {
   return prisma.rating.create({
     data: {
       status: RatingStatus.PUBLISHED,

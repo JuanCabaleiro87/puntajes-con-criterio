@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { Role } from '../src/generated/prisma/client.js';
+import { RatingStatus, Role } from '../src/generated/prisma/client.js';
 import { createTestApp, type TestApp } from './utils/app.js';
 import { signInAs } from './utils/auth.js';
 import { type CatalogOptions, createCatalogOptions, insertGame } from './utils/catalog.js';
@@ -29,7 +29,7 @@ describe('Calificación propia (e2e)', () => {
     await request(testApp.server).get(ratingPath(game.id)).expect(401);
   });
 
-  it('quien no calificó el juego recibe rated: false', async () => {
+  it('quien no calificó el juego recibe el estado NONE', async () => {
     const cookie = await signInAs(testApp, Role.USER);
     const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
 
@@ -38,10 +38,10 @@ describe('Calificación propia (e2e)', () => {
       .set('Cookie', cookie)
       .expect(200);
 
-    expect(response.body).toEqual({ rated: false });
+    expect(response.body).toEqual({ status: 'NONE' });
   });
 
-  it('quien calificó el juego recibe su puntaje y la fecha', async () => {
+  it('quien calificó el juego recibe su calificación publicada, con el puntaje y la fecha', async () => {
     const cookie = await signInAs(testApp, Role.USER);
     const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
     const userId = await userIdOf(testApp, cookie);
@@ -57,7 +57,92 @@ describe('Calificación propia (e2e)', () => {
       .set('Cookie', cookie)
       .expect(200);
 
-    expect(response.body).toEqual({ rated: true, score: 85, ratedAt: '2026-12-05T10:30:00.000Z' });
+    expect(response.body).toEqual({
+      status: 'PUBLISHED',
+      score: 85,
+      ratedAt: '2026-12-05T10:30:00.000Z',
+    });
+  });
+
+  it('una calificación atípica en revisión responde IN_REVIEW, sin la justificación', async () => {
+    const cookie = await signInAs(testApp, Role.USER);
+    const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
+    await insertRating(testApp.prisma, {
+      userId: await userIdOf(testApp, cookie),
+      gameId: game.id,
+      score: 15,
+      status: RatingStatus.IN_REVIEW,
+      justification: 'Se me colgó tres veces en el mismo nivel.',
+      createdAt: new Date('2026-12-05T10:30:00Z'),
+    });
+
+    const response = await request(testApp.server)
+      .get(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .expect(200);
+
+    expect(response.body).toEqual({
+      status: 'IN_REVIEW',
+      score: 15,
+      ratedAt: '2026-12-05T10:30:00.000Z',
+    });
+  });
+
+  it('una calificación rechazada responde REJECTED con el motivo', async () => {
+    const cookie = await signInAs(testApp, Role.USER);
+    const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
+    await insertRating(testApp.prisma, {
+      userId: await userIdOf(testApp, cookie),
+      gameId: game.id,
+      score: 15,
+      status: RatingStatus.REJECTED,
+      justification: 'Se me colgó tres veces en el mismo nivel.',
+      rejectionReason: 'Eso habla de tu PC, no del juego.',
+      createdAt: new Date('2026-12-05T10:30:00Z'),
+    });
+
+    const response = await request(testApp.server)
+      .get(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .expect(200);
+
+    expect(response.body).toEqual({
+      status: 'REJECTED',
+      score: 15,
+      ratedAt: '2026-12-05T10:30:00.000Z',
+      rejectionReason: 'Eso habla de tu PC, no del juego.',
+    });
+  });
+
+  it('con una rechazada y una publicada después, responde la publicada', async () => {
+    const cookie = await signInAs(testApp, Role.USER);
+    const game = await insertGame(testApp.prisma, options, { name: 'Doom' });
+    const userId = await userIdOf(testApp, cookie);
+    await insertRating(testApp.prisma, {
+      userId,
+      gameId: game.id,
+      score: 15,
+      status: RatingStatus.REJECTED,
+      rejectionReason: 'Eso habla de tu PC, no del juego.',
+      createdAt: new Date('2026-12-05T10:30:00Z'),
+    });
+    await insertRating(testApp.prisma, {
+      userId,
+      gameId: game.id,
+      score: 80,
+      createdAt: new Date('2026-12-06T10:30:00Z'),
+    });
+
+    const response = await request(testApp.server)
+      .get(ratingPath(game.id))
+      .set('Cookie', cookie)
+      .expect(200);
+
+    expect(response.body).toEqual({
+      status: 'PUBLISHED',
+      score: 80,
+      ratedAt: '2026-12-06T10:30:00.000Z',
+    });
   });
 
   it('no muestra la calificación de otro usuario', async () => {
@@ -75,7 +160,7 @@ describe('Calificación propia (e2e)', () => {
       .set('Cookie', cookie)
       .expect(200);
 
-    expect(response.body).toEqual({ rated: false });
+    expect(response.body).toEqual({ status: 'NONE' });
   });
 
   it.each([
