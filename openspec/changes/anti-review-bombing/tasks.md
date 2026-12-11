@@ -69,7 +69,7 @@
   - Con menos de 5 calificaciones, nunca.
   - La confirmación avisa que va a revisión, y el envío manda la justificación.
   - Un 422 del servidor muestra el campo y un toast.
-- [ ] 5.3 TDD: tests en rojo de `RatingSection` por estado, y en verde. Casos:
+- [x] 5.3 TDD: tests en rojo de `RatingSection` por estado, y en verde. Casos:
   - `IN_REVIEW`: "le diste 15 · Injugable (en revisión)", con el aviso y sin reseña.
   - `REJECTED`: el aviso, "Ver motivo" con el modal, y el formulario con el slider en 50, sin pedir el quiz.
   - Al calificar con una atípica, pasa a "en revisión" sin recargar.
