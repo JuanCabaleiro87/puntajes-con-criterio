@@ -35,7 +35,7 @@ pnpm --filter backend exec prisma migrate deploy
 pnpm --filter backend db:seed
 ```
 
-Antes del seed, completá en `backend/.env` un `JWT_SECRET` (el mismo en `frontend/.env`) y las credenciales `SEED_*`: el seed crea con ellas dos administradores (uno modera las reseñas del otro, porque nadie decide sobre las propias) y un usuario común. No hay otra forma de crear administradores. También carga los géneros, las plataformas y siete juegos de ejemplo con sus preguntas. Se puede correr las veces que haga falta: no duplica nada ni pisa lo que se haya editado.
+Antes del seed, completá en `backend/.env` un `JWT_SECRET` (el mismo en `frontend/.env`) y las credenciales `SEED_*`: el seed crea con ellas dos administradores (uno modera las reseñas del otro, porque nadie decide sobre las propias) y un usuario común. No hay otra forma de crear administradores. También carga los géneros, las plataformas y siete juegos de ejemplo con sus preguntas. Además crea los usuarios de ejemplo `jugador2` a `jugador6`, con la misma contraseña que el usuario común, que califican _Celeste_, _Hollow Knight_ y _Doom_: así hay promedios y se puede probar el anti review bombing (por ejemplo, un 20 en _Celeste_ va a revisión). Se puede correr las veces que haga falta: no duplica nada ni pisa lo que se haya editado.
 
 Después, cada parte en su terminal:
 

@@ -91,7 +91,7 @@
 
 ## 7. Documentación y cierre
 
-- [ ] 7.1 Revisar que el brief refleja lo implementado. En CLAUDE.md, anotar:
+- [x] 7.1 Revisar que el brief refleja lo implementado. En CLAUDE.md, anotar:
   - la regla en `isAtypical`, duplicada en el frontend;
   - el índice único parcial de las calificaciones;
   - que el promedio solo se escribe con `refreshGameAverage`, con el juego bloqueado;
