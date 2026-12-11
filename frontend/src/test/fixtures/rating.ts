@@ -3,10 +3,10 @@ import type { MyRating } from '@/lib/rating/use-rating';
 
 export const RATING_URL = '/api/games/:gameId/rating';
 
-export const notRated = (): MyRating => ({ rated: false });
+export const notRated = (): MyRating => ({ status: 'NONE' });
 
 export const rated = (score: number): MyRating => ({
-  rated: true,
+  status: 'PUBLISHED',
   score,
   ratedAt: '2026-12-05T10:30:00.000Z',
 });

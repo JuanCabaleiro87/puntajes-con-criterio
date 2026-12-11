@@ -70,7 +70,7 @@ function QuizStatus({ gameId, state }: { gameId: string; state: QuizState }) {
 export function RatingSection({ gameId }: { gameId: string }) {
   const { data: user, isPending: sessionPending } = useSession();
   const rating = useMyRating(gameId, Boolean(user));
-  const quiz = useQuizState(gameId, rating.data?.rated === false);
+  const quiz = useQuizState(gameId, rating.data?.status === 'NONE');
 
   let content: ReactNode = null;
   if (!sessionPending && !user) {
@@ -83,7 +83,7 @@ export function RatingSection({ gameId }: { gameId: string }) {
         </Link>
       </>
     );
-  } else if (rating.data?.rated && rating.data.score !== undefined) {
+  } else if (rating.data?.status === 'PUBLISHED' && rating.data.score !== undefined) {
     content = <RatedMessage gameId={gameId} score={rating.data.score} />;
   } else if (quiz.data) {
     content = <QuizStatus gameId={gameId} state={quiz.data} />;

@@ -49,7 +49,7 @@
   - Una ya decidida da 409. Una inexistente o de un juego dado de baja, 404.
   - Dos decisiones simultáneas, contra el servicio: una sale bien y la otra da 409.
   - Una aprobación simultánea con una calificación nueva del mismo juego: el promedio final incluye las dos.
-- [ ] 3.3 Correr `pnpm api:generate` y commitear los dos archivos tal como salen, sin formatearlos. Verificar con `pnpm typecheck` y con un segundo `pnpm api:generate` que no deja cambios. Adaptar a `status` lo mínimo del frontend que deje de compilar, con sus tests en verde.
+- [x] 3.3 Correr `pnpm api:generate` y commitear los dos archivos tal como salen, sin formatearlos. Verificar con `pnpm typecheck` y con un segundo `pnpm api:generate` que no deja cambios. Adaptar a `status` lo mínimo del frontend que deje de compilar, con sus tests en verde.
 
 ## 4. Seed
 

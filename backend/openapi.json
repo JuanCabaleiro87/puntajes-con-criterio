@@ -874,6 +874,160 @@
         ]
       }
     },
+    "/api/admin/ratings/in-review": {
+      "get": {
+        "operationId": "AdminRatingsController_inReview",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De la más vieja a la más nueva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InReviewRatingPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Página inválida."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Solo para administradores."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de calificaciones"
+        ]
+      }
+    },
+    "/api/admin/ratings/{id}/approve": {
+      "post": {
+        "operationId": "AdminRatingsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La calificación entra al promedio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingDecisionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Es una calificación propia, o no sos admin."
+          },
+          "404": {
+            "description": "No existe la calificación, o su juego se dio de baja."
+          },
+          "409": {
+            "description": "La calificación ya fue decidida."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de calificaciones"
+        ]
+      }
+    },
+    "/api/admin/ratings/{id}/reject": {
+      "post": {
+        "operationId": "AdminRatingsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRatingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El autor ve el motivo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingDecisionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Motivo inválido: de 10 a 500 caracteres."
+          },
+          "401": {
+            "description": "Sin sesión."
+          },
+          "403": {
+            "description": "Es una calificación propia, o no sos admin."
+          },
+          "404": {
+            "description": "No existe la calificación, o su juego se dio de baja."
+          },
+          "409": {
+            "description": "La calificación ya fue decidida."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "moderación de calificaciones"
+        ]
+      }
+    },
     "/api/games/{gameId}/review": {
       "get": {
         "operationId": "ReviewsController_mine",
@@ -1702,12 +1856,24 @@
           "option"
         ]
       },
+      "MyRatingStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PUBLISHED",
+          "IN_REVIEW",
+          "REJECTED"
+        ]
+      },
       "MyRatingDto": {
         "type": "object",
         "properties": {
-          "rated": {
-            "type": "boolean",
-            "description": "Si el usuario ya calificó el juego."
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyRatingStatus"
+              }
+            ]
           },
           "score": {
             "type": "number",
@@ -1718,10 +1884,14 @@
           "ratedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "El motivo del rechazo, solo si fue rechazada."
           }
         },
         "required": [
-          "rated"
+          "status"
         ]
       },
       "RateGameDto": {
@@ -1732,10 +1902,151 @@
             "minimum": 1,
             "maximum": 100,
             "example": 85
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "description": "Obligatoria si el puntaje es atípico (422 sin ella); si no, se ignora."
           }
         },
         "required": [
           "score"
+        ]
+      },
+      "InReviewGameDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Celeste"
+          },
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Promedio exacto de las publicadas: la que está en revisión no cuenta.",
+            "example": 82.4
+          },
+          "ratingCount": {
+            "type": "number",
+            "description": "Cantidad de calificaciones publicadas.",
+            "example": 5
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "averageScore",
+          "ratingCount"
+        ]
+      },
+      "InReviewRatingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/InReviewGameDto"
+          },
+          "username": {
+            "type": "string",
+            "example": "jugador"
+          },
+          "score": {
+            "type": "number",
+            "example": 15
+          },
+          "justification": {
+            "type": "string",
+            "description": "Por qué el autor le dio ese puntaje."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Si es del admin que pide el listado: no puede decidirla."
+          }
+        },
+        "required": [
+          "id",
+          "game",
+          "username",
+          "score",
+          "justification",
+          "createdAt",
+          "mine"
+        ]
+      },
+      "InReviewRatingPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InReviewRatingDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Cantidad total en revisión de juegos activos."
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "RatingDecision": {
+        "type": "string",
+        "enum": [
+          "PUBLISHED",
+          "REJECTED"
+        ]
+      },
+      "RatingDecisionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RatingDecision"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RejectRatingDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "MyReviewStatus": {

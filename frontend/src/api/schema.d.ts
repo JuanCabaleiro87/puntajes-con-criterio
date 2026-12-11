@@ -260,6 +260,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/ratings/in-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminRatingsController_inReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ratings/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminRatingsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ratings/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminRatingsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{gameId}/review": {
         parameters: {
             query?: never;
@@ -538,17 +586,70 @@ export interface components {
             /** @description Índice de la opción elegida, en el orden en que se mostraron. */
             option: number;
         };
+        /** @enum {string} */
+        MyRatingStatus: "NONE" | "PUBLISHED" | "IN_REVIEW" | "REJECTED";
         MyRatingDto: {
-            /** @description Si el usuario ya calificó el juego. */
-            rated: boolean;
+            status: components["schemas"]["MyRatingStatus"];
             /** @example 85 */
             score?: number;
             /** Format: date-time */
             ratedAt?: string;
+            /** @description El motivo del rechazo, solo si fue rechazada. */
+            rejectionReason?: string;
         };
         RateGameDto: {
             /** @example 85 */
             score: number;
+            /** @description Obligatoria si el puntaje es atípico (422 sin ella); si no, se ignora. */
+            justification?: string;
+        };
+        InReviewGameDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Celeste */
+            name: string;
+            /**
+             * @description Promedio exacto de las publicadas: la que está en revisión no cuenta.
+             * @example 82.4
+             */
+            averageScore: number | null;
+            /**
+             * @description Cantidad de calificaciones publicadas.
+             * @example 5
+             */
+            ratingCount: number;
+        };
+        InReviewRatingDto: {
+            /** Format: uuid */
+            id: string;
+            game: components["schemas"]["InReviewGameDto"];
+            /** @example jugador */
+            username: string;
+            /** @example 15 */
+            score: number;
+            /** @description Por qué el autor le dio ese puntaje. */
+            justification: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Si es del admin que pide el listado: no puede decidirla. */
+            mine: boolean;
+        };
+        InReviewRatingPageDto: {
+            items: components["schemas"]["InReviewRatingDto"][];
+            /** @description Cantidad total en revisión de juegos activos. */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+        };
+        /** @enum {string} */
+        RatingDecision: "PUBLISHED" | "REJECTED";
+        RatingDecisionDto: {
+            status: components["schemas"]["RatingDecision"];
+        };
+        RejectRatingDto: {
+            reason: string;
         };
         /** @enum {string} */
         MyReviewStatus: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
@@ -1494,6 +1595,160 @@ export interface operations {
                 content?: never;
             };
             /** @description El usuario ya calificó el juego. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRatingsController_inReview: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description De la más vieja a la más nueva. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InReviewRatingPageDto"];
+                };
+            };
+            /** @description Página inválida. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Solo para administradores. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRatingsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La calificación entra al promedio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingDecisionDto"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Es una calificación propia, o no sos admin. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe la calificación, o su juego se dio de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La calificación ya fue decidida. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRatingsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRatingDto"];
+            };
+        };
+        responses: {
+            /** @description El autor ve el motivo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingDecisionDto"];
+                };
+            };
+            /** @description Motivo inválido: de 10 a 500 caracteres. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Es una calificación propia, o no sos admin. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe la calificación, o su juego se dio de baja. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La calificación ya fue decidida. */
             409: {
                 headers: {
                     [name: string]: unknown;
